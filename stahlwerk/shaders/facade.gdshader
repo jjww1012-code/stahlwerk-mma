@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_back;
 global uniform float night;
 uniform sampler2D nz : filter_linear_mipmap, repeat_enable;
+uniform vec4 tora = vec4(0.0); uniform vec4 torb = vec4(0.0); uniform vec4 kelc = vec4(0.0); uniform vec3 keld = vec3(0.0);
 varying flat vec4 cu; varying flat float fc; varying flat float id; varying vec3 lp; varying flat vec3 ic; varying vec3 wp; varying vec3 vl; varying vec3 ln;
 void vertex(){
 	cu = INSTANCE_CUSTOM; ic = COLOR.rgb; fc = COLOR.a; id = floor(UV2.x + 0.5); vec3 s = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), 1.0); lp = VERTEX * s; ln = NORMAL;
@@ -19,6 +20,7 @@ vec3 room(vec3 o, vec3 d, vec3 lo, vec3 hi, float sd, bool shop, out float glow)
 	float dep = clamp(-p.z / max(-lo.z, 0.1), 0.0, 1.0); return c * mix(0.62, 0.16, dep);
 }
 void fragment(){
+	{ vec2 tq = wp.xz - tora.xy; if (abs(dot(tq, tora.zw)) < torb.x && abs(dot(tq, vec2(-tora.w, tora.z))) < torb.y && wp.y > torb.z && wp.y < torb.w) discard; tq = wp.xz - kelc.xy; if (wp.y < keld.z + 0.05 && abs(dot(tq, kelc.zw)) < keld.x && abs(dot(tq, vec2(-kelc.w, kelc.z))) < keld.y) discard; }
 	float sv = floor(cu.y * 8.0 + 0.5), st = floor(cu.z * 16.0 + 0.5); float n = texture(nz, wp.xz * 0.07 + wp.y * 0.05).r, nf = texture(nz, vec2(wp.x + wp.z, wp.y) * 0.6).g; vec3 wall = ic * ic * ic * 0.82 * (0.86 + 0.2 * n);
 	vec3 stone = vec3(0.50,0.40,0.29); if (sv < 3.0) stone = vec3(0.56,0.44,0.34); if (sv > 5.0) stone = vec3(0.6,0.57,0.5); bool own = sv > 7.5; vec3 door_c = ic * ic * ic * 0.82; if (own) { stone = unp(sv - 8.0); sv = 5.0; } vec3 c = stone; float r = 0.88, s = 0.25, m = 0.0; vec3 em = vec3(0.0); float gid = cu.x;
 	if (id < 0.5) c = stone * (0.86 + 0.22 * n + 0.14 * (nf - 0.5)) * 1.08;

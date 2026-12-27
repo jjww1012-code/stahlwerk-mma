@@ -10,6 +10,7 @@ uniform sampler2D grass_t : source_color, filter_linear_mipmap_anisotropic, repe
 uniform float has_map = 0.0;
 uniform float canopy = 0.0;
 uniform vec2 origin;
+uniform vec4 kela = vec4(0.0); uniform vec2 kelb = vec2(0.0); uniform vec4 kelc = vec4(0.0); uniform vec3 keld = vec3(0.0); // Kellertreppe: Loch im Boden
 uniform vec4 portals[8]; uniform vec4 portald[8]; uniform int nport = 0;
 varying vec3 wp; varying vec2 lp;
 float r2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -29,6 +30,7 @@ void vertex(){
 void fragment(){
 	for (int i = 0; i < nport; i++){ vec2 q = wp.xz - portals[i].xz; vec2 dr = portald[i].xy; float a = dot(q, dr), b = abs(dot(q, vec2(-dr.y, dr.x)));
 		if (a > -2.0 && a < 24.0 && b < portald[i].z && wp.y < portals[i].y + 7.5 && wp.y > portals[i].y - portald[i].w) discard; }
+	{ vec2 q = wp.xz - kela.xy; if (abs(dot(q, kela.zw)) < kelb.x && abs(dot(q, vec2(-kela.w, kela.z))) < kelb.y) discard; q = wp.xz - kelc.xy; if (wp.y < keld.z && abs(dot(q, kelc.zw)) < keld.x && abs(dot(q, vec2(-kelc.w, kelc.z))) < keld.y) discard; }
 	vec2 uv = wp.xz; float dist = length(VERTEX);
 	vec4 n1 = texture(nz, uv * 0.031), n2 = texture(nz, uv * 0.23), n3 = texture(nz, uv * 0.0043), n4 = texture(nz, uv * 1.1);
 	vec4 L = texture(lc, ((lp + 2.0) / 4.0 + 0.5) / 130.0);

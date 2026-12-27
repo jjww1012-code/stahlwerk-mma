@@ -7,6 +7,7 @@ const FAR := {"old": 80.0, "arch": 80.0, "new": 80.0, "wide": 80.0, "ind": 80.0,
 static var M := {}
 static var mt: ShaderMaterial
 static var mx := Mutex.new()
+static var tor := [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector3.ZERO] # Kellereingang: hier ist die Fassade offen
 static func hh(a: int, b: int) -> float:
 	var h := ((a * 73856093) & 0xffffffff) ^ ((b * 19349663) & 0xffffffff); h = ((h ^ (h >> 13)) * 1274126177) & 0xffffffff; return float((h ^ (h >> 16)) & 0xffff) / 65535.0
 ## Blechhallen gibt es in der Innenstadt nicht: Gewerbebau dort als Geschaeftshaus zeigen
@@ -191,7 +192,7 @@ static func mesh(k: String) -> ArrayMesh:
 		var b := unit(k); var ar := []; ar.resize(Mesh.ARRAY_MAX); var v := PackedVector3Array(); var n := PackedVector3Array(); var u := PackedVector2Array(); var u2 := PackedVector2Array()
 		for q in b.s: var s: Array = b.s[q]; v.append_array(s[0]); n.append_array(s[1]); u.append_array(s[3]); for i in s[0].size(): u2.append(Vector2(ID[q], 0))
 		ar[Mesh.ARRAY_VERTEX] = v; ar[Mesh.ARRAY_NORMAL] = n; ar[Mesh.ARRAY_TEX_UV] = u; ar[Mesh.ARRAY_TEX_UV2] = u2; var st := SurfaceTool.new(); st.create_from_arrays(ar); st.index(); var im := ImporterMesh.new(); im.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays()); im.generate_lods(30, 60, []); m = im.get_mesh(); DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://data/mesh")); ResourceSaver.save(m, p, ResourceSaver.FLAG_COMPRESS); print("Bauteil ", k, " ", v.size() / 3, " Dreiecke")
-	if not mt: mt = ShaderMaterial.new(); mt.shader = load("res://shaders/facade.gdshader"); mt.set_shader_parameter("nz", World.load_tex("res://assets/noise.png"))
+	if not mt: mt = ShaderMaterial.new(); mt.shader = load("res://shaders/facade.gdshader"); mt.set_shader_parameter("nz", World.load_tex("res://assets/noise.png")); for i in 4: mt.set_shader_parameter(["tora", "torb", "kelc", "keld"][i], tor[i])
 	m.surface_set_material(0, mt); M[k] = m; mx.unlock(); return m
 # ---- Verteilung, muss zur Aufteilung in building.gdshader passen
 static func boxes(cfg: Dictionary) -> Array:

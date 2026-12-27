@@ -168,7 +168,7 @@ func _indoor() -> bool:
 	if world.region != "bb" or not is_instance_valid(G.player) or not sites: return false
 	for s in sites.cfg.sites:
 		if s.n != "gym": continue
-		var p := Sites.frame(s).affine_inverse() * G.player.global_position; var e := 0.0 if world.calm_ else 1.0; return p.x > s.box[0] - .5 and p.x < s.box[1] + .5 and p.z < -1.0 - e and p.z > -absf(s.box[2]) - 1.0 and absf(p.y) < 6
+		var p := Sites.frame(s).affine_inverse() * G.player.global_position; var e := 0.0 if world.calm_ else 1.0; return p.x > s.box[0] - .5 and p.x < s.box[1] + .5 and p.z < -1.0 - e and p.z > -absf(s.box[2]) - 1.0 and p.y > -1.0 and p.y < 3.4
 	return false
 ## Flug mit Air Baden: waehrend die Maschine fliegt, wird die andere Stadt geladen
 func fly(r: String) -> void:

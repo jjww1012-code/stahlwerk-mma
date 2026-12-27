@@ -59,6 +59,7 @@ class Chunk:
 	var mapb: PackedByteArray
 
 var sboxes: Array = []
+var keller: Array = []   # Kellertreppe: [Mitte und Richtung, halbe Groesse]
 func _init() -> void:
 	name = "World"; flora = Flora.new()
 func setup(reg: String, f: Node3D) -> void:
@@ -72,6 +73,11 @@ func setup(reg: String, f: Node3D) -> void:
 		g_full = _grid(128, 1); g_lod = _grid(32, 4)
 	over = load_tex(dir + "over.wtx")
 	sboxes = Facade.boxes(JSON.parse_string(FileAccess.get_file_as_string(dir + "sites.json"))) if FileAccess.file_exists(dir + "sites.json") else []
+	keller = []
+	if region == "bb":
+		for s in JSON.parse_string(FileAccess.get_file_as_string(dir + "sites.json")).sites:
+			if s.n == "gym": var gc := Sites.frame(s) * Vector3((s.box[0] + s.box[1]) / 2, 0, -s.box[2] / 2); keller.append_array([Vector4(gc.x, gc.z, s.d[1], -s.d[0]), Vector3((s.box[1] - s.box[0]) / 2 + 2.3, s.box[2] / 2 + .4, s.o[1] + s.h + .02)])
+			if s.n == "gymtor": var kc := Sites.frame(s) * Vector3(.35, 0, -.93); keller = [Vector4(kc.x, kc.z, s.d[1], -s.d[0]), Vector2(3.0, .74)] + keller; var tc := Sites.frame(s) * Vector3(-.99, 0, -.2); Facade.tor = [Vector4(tc.x, tc.z, s.d[1], -s.d[0]), Vector4(1.03, .42, s.o[1] - .6, s.o[1] + 3.22), keller[2], keller[3]]; for i in 4: mat_b.set_shader_parameter(["tora", "torb", "kelc", "keld"][i], Facade.tor[i])
 	var sa := PackedVector4Array(); var sb := PackedVector4Array(); for b in sboxes.slice(0, 32): sa.append(b[0]); sb.append(b[1])
 	mat_b.set_shader_parameter("nsb", sa.size()); while sa.size() < 32: sa.append(Vector4.ZERO); sb.append(Vector4.ZERO)
 	mat_b.set_shader_parameter("sba", sa); mat_b.set_shader_parameter("sbb", sb)
@@ -218,8 +224,9 @@ func _load_mid(q: Chunk, g: int) -> void:
 	if pp.size():
 		while pp.size() < 8: pp.append(Vector4.ZERO); pd.append(Vector4.ZERO)
 		m.set_shader_parameter("portals", pp); m.set_shader_parameter("portald", pd)
+	if keller.size() == 4 and q.k.y == -1 and (q.k.x == 0 or q.k.x == -1): for i in 4: m.set_shader_parameter(["kela", "kelb", "kelc", "keld"][i], keller[i])
 	var mesh: ArrayMesh = null
-	if p.has("bv"):
+	if p.has("bv") and p.i32("bi").size():
 		var ar := arrays(p, "b")
 		if region == "bb": Facade.town(ar)
 		mesh = ArrayMesh.new(); mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT); q.bld_faces = faces(ar)
@@ -244,7 +251,7 @@ func _load_near(q: Chunk, g: int) -> void:
 			var d: Vector2 = Vector2(o.x + i * 4 - t[0], o.z + j * 4 - t[2]); var a: float = d.x * t[3] + d.y * t[4]; var b: float = absf(-d.x * t[4] + d.y * t[3])
 			if a > -3 and a < 26 and b < t[5] + 1.5 and hd[j * 129 + i] < t[1] + 9.0 and hd[j * 129 + i] > t[1] + .35: hd[j * 129 + i] = NAN
 	hs.map_data = hd
-	var cs := CollisionShape3D.new(); cs.shape = hs; cs.scale = Vector3(4, 1, 4); cs.position = o + Vector3(CS / 2, 0, CS / 2); body.add_child(cs)
+	var cs := CollisionShape3D.new(); cs.shape = hs; cs.scale = Vector3(4, 1, 4); cs.position = o + Vector3(CS / 2, 0, CS / 2); var bo := StaticBody3D.new(); bo.collision_layer = 1; bo.name = "Boden"; bo.add_child(cs); n.add_child(bo); n.set_meta("boden", bo)
 	if q.bld_faces.size(): var ps := ConcavePolygonShape3D.new(); ps.set_faces(q.bld_faces); ps.backface_collision = true; var c2 := CollisionShape3D.new(); c2.shape = ps; body.add_child(c2)
 	if p.has("rv"):
 		var ar := arrays(p, "r"); var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT); var mi := MeshInstance3D.new(); mi.mesh = me; mi.material_override = mat_br; n.add_child(mi)
@@ -261,7 +268,9 @@ func _load_near(q: Chunk, g: int) -> void:
 		var mp := Pack.open("%sm_%d_%d.bin" % [dir, q.k.x, q.k.y]); var ar := arrays(mp, "b")
 		if region == "bb": Facade.town(ar)
 		var wl := Facade.walls(ar); var hp := Pack.open("%sh_%d_%d.bin" % [dir, q.k.x, q.k.y]); fac = Facade.build(wl, o, sboxes, q.pois.filter(func(x): return x.has("n") and x.n != "" and x.k != "stop"), hp)
-		bm = ArrayMesh.new(); bm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, Facade.keep(ar, hp) if hp else ar, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT); n.add_child(fac); n.set_meta("fac", fac)
+		bm = ArrayMesh.new(); var ka: Array = Facade.keep(ar, hp) if hp else ar
+		if (ka[Mesh.ARRAY_INDEX] as PackedInt32Array).size(): bm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ka, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT);
+		n.add_child(fac); n.set_meta("fac", fac)
 		if hp: for c in Facade.cells(hp, mat_b): n.add_child(c)
 		var oc := ArrayOccluder3D.new(); oc.set_arrays(Facade.inset(ar), ar[Mesh.ARRAY_INDEX]); var oi := OccluderInstance3D.new(); oi.occluder = oc; n.add_child(oi) # Haeuser verdecken, was dahinter liegt
 	_post(g, func():

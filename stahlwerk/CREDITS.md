@@ -180,5 +180,8 @@
 - Baden-Baden-R4202-Rheinstr-Nr159-2021-gje.jpg | Gerd Eichmann | CC BY 4.0
 - Baden-Baden-Oos-102-Ooser Hauptstr-Nr2-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
 
-## Straßenfotos von Panoramax (panoramax.openstreetmap.fr), Vorlage für die Häuser, nicht im Spiel enthalten
-Urheber: Karthoo, Kajak, 5R-MFT (teils über MapComplete) | CC BY-SA 4.0
+## Straßenfotos von Panoramax (panoramax.openstreetmap.fr, panoramax.ign.fr), Vorlage für die Häuser, nicht im Spiel enthalten
+- Karthoo, ZXStreetview, enscha, 5R-MFT, youspeed.de, Kajak, pgg12, tof99 (teils über MapComplete) | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/deed.de
+- ign_dtnom_nancy (IGN), Niels Elgaard Larsen | Licence Ouverte / Etalab 2.0
+
+Die 3D-Häuser sind nach diesen Fotos nachgebaut und vereinfacht. Teile, die auf Fotos unter CC BY-SA beruhen, stehen ebenfalls unter CC BY-SA 4.0.

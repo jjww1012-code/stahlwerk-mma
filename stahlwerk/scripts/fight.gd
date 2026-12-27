@@ -107,10 +107,10 @@ func _act(k: String) -> void:
 		shoot(me); return
 	var side := Input.get_axis("right", "left"); var low := pitch < -.30; var sh := _on("sprint"); var du := _on("duck"); var id := ""; var fw := _on("fwd")
 	match k:
-		"hitL": id = "upperL" if du else "bodyL" if low else "hookL" if absf(side) > .3 else "jab"
-		"hitR": id = "upperR" if du else "bodyR" if low else "hookR" if absf(side) > .3 else "cross"
-		"kickL": id = "lowL" if du else "headL" if sh else "frontL"
-		"kickR": id = "lowR" if du else "headR" if sh else "side" if fw and "side" in me.moves else "bodyK"
+		"hitL": id = "upperL" if du else "bodyL" if low else "check" if _on("back") and "check" in me.moves else "hookL" if absf(side) > .3 else "jab"
+		"hitR": id = "upperR" if du else "bodyR" if low else "elbow" if absf(side) > .3 and me.dist() < 1.02 and "elbow" in me.moves else "hookR" if absf(side) > .3 else "overhand" if sh and fw and "overhand" in me.moves else "cross"
+		"kickL": id = "calf" if du and "calf" in me.moves else "lowL" if du else "headL" if sh else "frontL"
+		"kickR": id = "lowR" if du else "headR" if sh else "kneeB" if me.dist() < 1.02 and "kneeB" in me.moves else "side" if fw and "side" in me.moves else "bodyK"
 		"special": id = "superman" if fw else "spinK" if side > .3 else "spinF" if side < -.3 else "knee"
 	if not me.can(id): 
 		if not hinted.has(id): hinted[id] = 1; G.toast.emit("%s musst du erst lernen (Handy, Technik)" % Moves.name_(id))
@@ -121,10 +121,8 @@ func _act(k: String) -> void:
 		if me.combo > 1: tip("Kombo x%d" % (me.combo + 1), Kit.GOLD)
 		elif me.stale > 1: tip("Zu oft dasselbe – er liest dich!", Kit.RED)
 		return
-	# zu frueh gedrueckt: einmal vormerken ist ok, haemmern kostet Rhythmus
-	if me.state == "strike" and not me.done and me.t < me.ct - .16 or me.q.size(): me.mash += 1
-	if me.mash > 1: me.q.clear(); me.rec = .34; me.combo = 0; tip("Zu hektisch! Warte auf den Treffer", Kit.RED)
-	else: me.q = [[id, pw]]
+	# waehrend des Schlags gedrueckt: bis zu drei Techniken werden als Kombo vorgemerkt
+	if me.q.size() < 3: me.q.append([id, pw])
 var tip_s := ""
 var tip_t := 0.0
 var tip_c := Color.WHITE

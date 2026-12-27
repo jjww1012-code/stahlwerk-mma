@@ -5,6 +5,7 @@ uniform sampler2D nz : filter_linear_mipmap, repeat_enable;
 varying vec4 c0; varying vec3 wp; varying vec3 wn;
 varying flat float hs;
 instance uniform float d3 = 0.0;
+uniform vec4 tora = vec4(0.0); uniform vec4 torb = vec4(0.0); uniform vec4 kelc = vec4(0.0); uniform vec3 keld = vec3(0.0); // Kellereingang: hier ist die Fassade offen
 uniform int nsb = 0; uniform vec4 sba[32]; uniform vec4 sbb[32];
 float hh(int a, int b){ uint h = (uint(a) * 73856093u) ^ (uint(b) * 19349663u); h = (h ^ (h >> 13u)) * 1274126177u; return float((h ^ (h >> 16u)) & 65535u) / 65535.0; }
 bool insite(vec3 c){ for (int i = 0; i < nsb; i++){ vec2 q = c.xz - sba[i].xy; if (abs(dot(q, sba[i].zw)) < sbb[i].x + 0.45 && abs(dot(q, vec2(-sba[i].w, sba[i].z))) < sbb[i].y + 0.6 && c.y > sbb[i].z - 1.0 && c.y < sbb[i].w + 0.9) return true; } return false; }
@@ -12,6 +13,7 @@ float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex(){ c0 = CUSTOM0; wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = NORMAL; hs = floor(c0.a * 255.0 + 0.5); }
 float box(vec2 p, vec2 b, float aa){ vec2 d = abs(p) - b; return smoothstep(aa, -aa, max(d.x, d.y)); }
 void fragment(){
+	{ vec2 tq = wp.xz - tora.xy; if (abs(dot(tq, tora.zw)) < torb.x && abs(dot(tq, vec2(-tora.w, tora.z))) < torb.y && wp.y > torb.z && wp.y < torb.w) discard; tq = wp.xz - kelc.xy; if (wp.y < keld.z + 0.05 && abs(dot(tq, kelc.zw)) < keld.x && abs(dot(tq, vec2(-kelc.w, kelc.z))) < keld.y) discard; }
 	float st = floor(hs / 8.0), sv = mod(hs, 8.0); vec3 base = c0.rgb * c0.rgb * c0.rgb * 0.82; if (hs >= 200.0) base = c0.rgb * c0.rgb; float nn = texture(nz, wp.xz * 0.07 + wp.y * 0.05).r, nf = texture(nz, vec2(wp.x + wp.z, wp.y) * 0.6).g;
 	float rough = 0.9, spec = 0.25, metal = 0.0; vec3 em = vec3(0.0); vec3 col = base; vec3 N = NORMAL;
 	if (hs < 200.0) { float lu = dot(base, vec3(0.3, 0.6, 0.1)); base = max(mix(vec3(lu), base, 0.80), vec3(0.0)) * 0.92; col = base; } float wmask = 0.0; float dist = length(VERTEX); bool real3 = d3 > 0.5 && dist < 73.0 && !IN_SHADOW_PASS;

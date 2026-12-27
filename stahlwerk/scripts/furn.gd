@@ -20,10 +20,14 @@ static func wall(b: MB, x0: float, x1: float, y0: float, y1: float, z: float, n:
 			if n > 0: b.quad(Vector3(xs[i], y[0], z), Vector3(xs[i + 1], y[0], z), Vector3(xs[i + 1], y[1], z), Vector3(xs[i], y[1], z), c, m)
 			else: b.quad(Vector3(xs[i + 1], y[0], z), Vector3(xs[i], y[0], z), Vector3(xs[i], y[1], z), Vector3(xs[i + 1], y[1], z), c, m)
 ## Raumhuelle: Front bei z=0 mit Oeffnungen, Rest geschlossen
-static func shell(b: MB, x0: float, x1: float, d: float, h: float, ops: Array, wc: Color, wm: String, fc: Color, fm: String, cc := Color(.9, .9, .88)) -> void:
+static func shell(b: MB, x0: float, x1: float, d: float, h: float, ops: Array, wc: Color, wm: String, fc: Color, fm: String, cc := Color(.9, .9, .88), tuer := []) -> void:
 	var ho := []; for o in ops: ho.append([o[0] - o[1] / 2, o[0] + o[1] / 2, o[2], o[3]])
 	wall(b, x0, x1, 0, h, -.22, -1, ho, wc, wm); b.quad(Vector3(x0, 0, -d), Vector3(x1, 0, -d), Vector3(x1, h, -d), Vector3(x0, h, -d), wc, wm)
-	b.quad(Vector3(x0, 0, -.2), Vector3(x0, 0, -d), Vector3(x0, h, -d), Vector3(x0, h, -.2), wc, wm); b.quad(Vector3(x1, 0, -d), Vector3(x1, 0, -.2), Vector3(x1, h, -.2), Vector3(x1, h, -d), wc, wm)
+	b.quad(Vector3(x0, 0, -.2), Vector3(x0, 0, -d), Vector3(x0, h, -d), Vector3(x0, h, -.2), wc, wm); 
+	if tuer.is_empty(): b.quad(Vector3(x1, 0, -d), Vector3(x1, 0, -.2), Vector3(x1, h, -.2), Vector3(x1, h, -d), wc, wm)
+	else: # Durchgang in der rechten Wand: [z, Breite, Hoehe]
+		var ta: float = tuer[0] - tuer[1] / 2; var te: float = tuer[0] + tuer[1] / 2
+		for q in [[-d, ta, 0.0, h], [te, -.2, 0.0, h], [ta, te, tuer[2], h]]: b.quad(Vector3(x1, q[2], q[0]), Vector3(x1, q[2], q[1]), Vector3(x1, q[3], q[1]), Vector3(x1, q[3], q[0]), wc, wm)
 	b.quad(Vector3(x0, 0, -.2), Vector3(x1, 0, -.2), Vector3(x1, 0, -d), Vector3(x0, 0, -d), fc, fm); b.quad(Vector3(x0, h, -d), Vector3(x1, h, -d), Vector3(x1, h, -.2), Vector3(x0, h, -.2), cc, "plaster")
 	for i in ops.size():
 		var o: Array = ops[i]; var a: float = o[0] - o[1] / 2; var e: float = o[0] + o[1] / 2; var rc := Color(.75, .73, .7)

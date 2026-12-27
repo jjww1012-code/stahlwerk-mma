@@ -201,7 +201,7 @@ func _take(k: String, a: Array) -> void:
 	elif k == "ready": early = true
 var early := false
 # ---- Raum im Internet: der Host bittet seinen Router um eine Freigabe, der Raum-Code enthaelt die Adresse und ein Kennwort
-const VER := "15"
+const VER := "17"
 var code := ""        # Raum-Code, wenn der Weg offen ist
 var stat := ""        # Stand fuer das Menue
 var online := false

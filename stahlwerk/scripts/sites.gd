@@ -11,7 +11,7 @@ func _bag(n: Node3D, p: Vector3, h: float) -> Node3D:
 func _init() -> void: name = "Sites"
 func setup(w: World) -> void:
 	cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/bb/sites.json")); w.chunk_near.connect(_near)
-	for s in cfg.sites: var t := frame(s); var o: Array = s.op[0]; pos[s.n] = t * Vector3(o[0], 0, 1.6)
+	for s in cfg.sites: if s.op.size(): var t := frame(s); var o: Array = s.op[0]; pos["gym" if s.n == "gymtor" else s.n] = t * Vector3(o[0], 0, 1.6)
 	pos["fsh"] = frame(cfg.fsh) * Vector3(0, 0, 6)
 static func frame(s: Dictionary) -> Transform3D: var d: Array = s.d; return Transform3D(Basis(Vector3(d[1], 0, -d[0]), Vector3.UP, Vector3(d[0], 0, d[1])).orthonormalized(), Vector3(s.o[0], s.o[1], s.o[2]))
 ## Nach Fotos gebaute Orte und der Kartenteil, in dem sie stehen
@@ -90,7 +90,7 @@ func _home(n: Node3D, s: Dictionary) -> void:
 	act(n, Vector3(-1.6, .7, -3.3), Vector3(1.2, .8, .4), "Fernsehen", func(): G.toast.emit(Story.tv()))
 # ---- Stahlwerk
 func _gym(n: Node3D, s: Dictionary) -> void:
-	var b := MB.new(); var h: float = s.h; Furn.shell(b, -11.5, 5.2, 16, h, s.op, Color(.42, .24, .18), "brick", Color(.12, .12, .13), "mat", Color(.16, .16, .17)); door(n, 3.6, 1.9, 2.5, Furn.DK, true); fin(n, b); var rc := Vector3(-6.6, 0, -10.4); gymring = {"c": n.transform * (rc + Vector3(0, .575, 0)), "r": 2.75, "sq": true, "basis": n.transform.basis}
+	var b := MB.new(); var h: float = s.h; Furn.shell(b, -11.5, 5.2, 16, h, s.op, Color(.42, .24, .18), "brick", Color(.12, .12, .13), "mat", Color(.16, .16, .17), [-1.5, 1.2, 2.15]); fin(n, b); var rc := Vector3(-6.6, 0, -10.4); gymring = {"c": n.transform * (rc + Vector3(0, .575, 0)), "r": 2.75, "sq": true, "basis": n.transform.basis}
 	Gear.part(n, "gym_bau", _gym_bau.bind(h)); Gear.part(n, "gym_ring", func(x): Gear.ring(x, 5.6, .55), [[Vector3(0, .287, 0), Vector3(6.8, .575, 6.8)], [Vector3(2.4, .10, 4.1), Vector3(.9, .2, .3)], [Vector3(2.4, .19, 3.85), Vector3(.9, .38, .3)]]).position = rc
 	for i in 4: for k in 1: var w := Vector3([2.9, 0, -2.9, 0][i], 1.25, [0, 2.9, 0, -2.9][i]); _wall(n, rc + w, Vector3(.1, 1.3, 5.8) if i % 2 == 0 else Vector3(5.8, 1.3, .1))
 	bags.clear()
@@ -99,9 +99,9 @@ func _gym(n: Node3D, s: Dictionary) -> void:
 		act(n, Vector3(x, 1.2, -13.6), Vector3(.7, 1.5, .7), "Am Boxsack trainieren", func(): Story.train("bag", n.global_transform * Vector3(x, 0, -13.6)))
 	for q in [["bank", Vector3(3.6, 0, -6.2), PI / 2, Gear.bench, [[Vector3(0, .3, .1), Vector3(.5, .6, 1.4)], [Vector3(0, .6, -.5), Vector3(1.4, 1.2, .3)]]], ["rack", Vector3(3.9, 0, -8.8), -PI / 2, Gear.rack, [[Vector3(-.7, 1.2, 0), Vector3(.3, 2.4, 1.3)], [Vector3(.7, 1.2, 0), Vector3(.3, 2.4, 1.3)]]], ["hanteln", Vector3(4.86, 0, -11.2), -PI / 2, func(x): Gear.dumbs(x, 2.5), [[Vector3(0, .55, 0), Vector3(2.6, 1.1, .6)]]], ["lauf1", Vector3(-.9, 0, -2.0), PI, Gear.mill, [[Vector3(0, .1, .1), Vector3(.75, .2, 1.7)], [Vector3(0, .7, -.8), Vector3(.8, 1.4, .2)]]], ["lauf2", Vector3(.25, 0, -2.0), PI, Gear.mill, [[Vector3(0, .1, .1), Vector3(.75, .2, 1.7)], [Vector3(0, .7, -.8), Vector3(.8, 1.4, .2)]]], ["kabel", Vector3(4.55, 0, -3.75), -PI / 2, Gear.cable, [[Vector3(0, 1.1, -.3), Vector3(.7, 2.3, .3)], [Vector3(0, .3, .5), Vector3(.5, .6, 1.0)]]], ["kugeln", Vector3(-4.1, 0, -.42), PI, Gear.ballrack, [[Vector3(0, .45, 0), Vector3(2.0, .9, .45)]]], ["moebel", Vector3.ZERO, 0.0, _gym_moebel, [[Vector3(-9.2, .55, -2.4), Vector3(2.95, 1.1, .8)], [Vector3(-10.1, 1.1, -.24), Vector3(2.3, 2.2, .45)], [Vector3(-11.22, 1, -6.1), Vector3(.55, 2, 3.5)], [Vector3(-10.4, .25, -6.0), Vector3(.4, .5, 2.3)], [Vector3(-2.4, .3, -15.35), Vector3(.8, .6, .6)], [Vector3(-6.7, .7, -.35), Vector3(.35, 1.4, .35)]]]]:
 		var gp := Gear.part(n, "gym_" + q[0].trim_suffix("1").trim_suffix("2"), q[3], q[4]); gp.position = q[1]; gp.rotation.y = q[2]
-	for q in [Vector3(-7, h - 1.1, -10.4), Vector3(2, h - 1.1, -10), Vector3(-1.5, h - 1.1, -3.6)]: lamp(n, q, 2.4, 11, Color(1, .95, .88), q.x < -5)
+	for q in [Vector3(-7, h - .9, -10.4), Vector3(2, h - .9, -10), Vector3(-1.5, h - .9, -3.6), Vector3(-8.6, h - .9, -3.4)]: lamp(n, q, 3.4, 12, Color(1, .95, .88), q.x < -5)
 	for q in [[-11.46, -14.0, PI / 2, "STAHLWERK\nFIGHT NIGHT"], [-1.7, -15.96, 0.0, "STAHLWERK BADEN-BADEN"], [-11.46, -11.9, PI / 2, "OHNE FLEISS\nKEIN STAHL"]]: sign_(n, Vector3(q[0], 3.05 if q[2] == 0.0 else 2.6, q[1]) + (Vector3(.03, 0, 0) if q[2] != 0.0 else Vector3(0, 0, .03)), q[3], .46 if q[2] == 0.0 else .2, Kit.PAPER, q[2], false)
-	Mirror.make(n, Vector3(5.146, 1.5, -7.9), -PI / 2, Vector2(6.96, 2.18), 300); probe(n, Vector3(-3.1, h / 2, -8), Vector3(16.9, h, 16)); sign_(n, Vector3(-1.6, 3.55, .13), "STAHLWERK BADEN-BADEN", .62, Color(1.0, .25, .16))
+	Mirror.make(n, Vector3(5.146, 1.5, -7.9), -PI / 2, Vector2(6.96, 2.18), 300); probe(n, Vector3(-3.1, h / 2, -8), Vector3(16.9, h, 16));
 	act(n, Vector3(3.6, .6, -6.2), Vector3(1.6, 1.2, 1.4), "Bankdrücken", func(): Story.train("bench", n.global_transform * Vector3(3.6, 0, -6.2))); act(n, Vector3(3.9, 1.2, -8.8), Vector3(1.3, 2.2, 1.5), "Kniebeugen", func(): Story.train("squat", n.global_transform * Vector3(3.0, 0, -8.8))); act(n, Vector3(4.86, .7, -11.2), Vector3(.7, 1.3, 2.5), "Kurzhanteln", func(): Story.train("curl", n.global_transform * Vector3(4.0, 0, -11)))
 	for i in 2: act(n, Vector3(-.8 + i * 1.1, .8, -2.1), Vector3(.9, 1.6, 1.8), "Laufband", func(): Story.train("run", n.global_transform * Vector3(-.8 + i * 1.1, .2, -2.1)))
 	act(n, Vector3(.3, .3, -8.4), Vector3(2.4, .7, 3.2), "Seilspringen und Liegestütze", func(): Story.train("rope", n.global_transform * Vector3(.3, 0, -8.4))); act(n, rc + Vector3(3.4, 1.0, 2.4), Vector3(1.6, 2.4, 2.6), "In den Ring (Sparring)", func(): Story.sparring()); act(n, Vector3(-11.1, 1, -6.5), Vector3(.7, 2, 3.6), "Spind (Outfit)", func(): Story.wardrobe())
@@ -109,17 +109,72 @@ func _gym(n: Node3D, s: Dictionary) -> void:
 	for q in [[21, Vector3(1.75, 0, -13.0), PI, "stance"], [22, Vector3(-.6, 0, -9.6), 1.0, "rope"], [23, Vector3(1.6, 0, -9.3), -1.5, "pushup"]]: var x := Npc.make(n, "", Looks.mk(q[0], {"outfit": "gym", "shoes": "shoes02"}, "any"), q[1], q[2], q[3]); x.face = false
 	gymring.npc = Npc.make(n, "Denis", Looks.mk(24, {"outfit": "gym", "wrap": true, "name": "Denis"}, "any"), rc + Vector3(1.6, .575, .8), -.5, "stance", func(): Story.sparring(), "Sparring mit Denis"); gymring.npc.face = false
 static func _wall(n: Node3D, p: Vector3, s: Vector3) -> void: var sb := StaticBody3D.new(); var c := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = s; c.shape = bs; sb.position = p; sb.add_child(c); n.add_child(sb)
+## Eingang in der Gasse neben Lange Strasse 27: Tuer, Treppenhaus, unten der Durchgang ins alte Stahlwerk
+func _gymtor(n: Node3D, s: Dictionary) -> void:
+	var T: float = s.t; var N := 30; var st := .27; var x1 := -.7 + N * st; var xe := x1 + 1.5; var xm := x1 + .75; var zb := -1.65; var b := MB.new()
+	var W := Color(.70, .67, .60); var R := Color(.47, .36, .30); var BT := Color(.40, .39, .38); var hole := [[-1.975, -.825, 0.0, 2.2]]; var unten := [[xm - .6, xm + .6, -T, -T + 2.15]]
+	# Waende: oben verputzt, im Keller Backstein
+	Furn.wall(b, -2.7, 3.3, 0, 2.6, -.22, -1, hole, W, "plaster"); Furn.wall(b, -.7, 3.3, -T, 0, -.22, -1, [], R, "brick"); Furn.wall(b, 3.3, xe, -T, -.06, -.22, -1, [], R, "brick")
+	Furn.wall(b, -2.7, 3.3, 0, 2.6, zb, 1, [], W, "plaster"); Furn.wall(b, -.7, 3.3, -T, 0, zb, 1, [], R, "brick"); Furn.wall(b, 3.3, xe, -T, -.06, zb, 1, unten, R, "brick")
+	b.quad(Vector3(-2.7, 0, -.22), Vector3(-2.7, 0, zb), Vector3(-2.7, 2.6, zb), Vector3(-2.7, 2.6, -.22), W, "plaster"); b.quad(Vector3(xe, -T, zb), Vector3(xe, -T, -.22), Vector3(xe, -.06, -.22), Vector3(xe, -.06, zb), R, "brick")
+	# Decke folgt der Treppe
+	var ya := 2.5; var yb := -T + 2.4; b.quad(Vector3(-2.7, ya, zb), Vector3(-.7, ya, zb), Vector3(-.7, ya, -.22), Vector3(-2.7, ya, -.22), W, "plaster"); b.quad(Vector3(-.7, ya, zb), Vector3(x1, yb, zb), Vector3(x1, yb, -.22), Vector3(-.7, ya, -.22), W, "plaster"); b.quad(Vector3(x1, yb, zb), Vector3(xe, yb, zb), Vector3(xe, yb, -.22), Vector3(x1, yb, -.22), W, "plaster")
+	# Laibungen: Haustuer und Durchgang zum Gym
+	for q in [[-1.975, 1.0], [-.825, -1.0]]:
+		var x: float = q[0]; if q[1] > 0: b.quad(Vector3(x, 0, .06), Vector3(x, 0, -.22), Vector3(x, 2.2, -.22), Vector3(x, 2.2, .06), W, "plaster")
+		else: b.quad(Vector3(x, 0, -.22), Vector3(x, 0, .06), Vector3(x, 2.2, .06), Vector3(x, 2.2, -.22), W, "plaster")
+	b.quad(Vector3(-1.975, 2.2, -.22), Vector3(-.825, 2.2, -.22), Vector3(-.825, 2.2, .06), Vector3(-1.975, 2.2, .06), W, "plaster")
+	b.quad(Vector3(xm - .6, -T, zb), Vector3(xm - .6, -T, -1.92), Vector3(xm - .6, -T + 2.15, -1.92), Vector3(xm - .6, -T + 2.15, zb), R, "brick"); b.quad(Vector3(xm + .6, -T, -1.92), Vector3(xm + .6, -T, zb), Vector3(xm + .6, -T + 2.15, zb), Vector3(xm + .6, -T + 2.15, -1.92), R, "brick"); b.quad(Vector3(xm - .6, -T + 2.15, -1.92), Vector3(xm + .6, -T + 2.15, -1.92), Vector3(xm + .6, -T + 2.15, zb), Vector3(xm - .6, -T + 2.15, zb), R, "brick")
+	# Sandsteinfeld mit Tuergewaende an der Stelle des alten Fensters
+	var SA := Color(.60, .52, .37); Furn.wall(b, -2.07, .09, -.3, 3.26, .0, 1, [[-1.975, -.825, 0.0, 2.2]], SA, "stone"); b.box(Vector3(-1.4, 2.29, .03), Vector3(1.50, .18, .14), SA.lightened(.18), "stone"); b.box(Vector3(-.74, 1.1, .03), Vector3(.17, 2.2, .14), SA.lightened(.18), "stone"); b.box(Vector3(-2.02, 1.1, .03), Vector3(.10, 2.2, .14), SA.lightened(.18), "stone"); b.box(Vector3(-.28, .22, .02), Vector3(.74, .72, .10), Color(.33, .40, .42), "stone")
+	fin(n, b)
+	# Boeden, Stufen mit Kantenprofil, Handlauf; gelaufen wird auf einer glatten Schraege
+	var k := MB.new(); k.box(Vector3(-1.7, -.10, -.93), Vector3(2.0, .20, 1.46), BT, "stone"); k.box(Vector3(xm, -T - .1, -1.07), Vector3(1.5, .20, 1.76), BT, "stone"); k.box(Vector3(-1.4, -.10, .02), Vector3(1.15, .19, .5), BT, "stone"); k.box(Vector3(-1.4, -.14, .60), Vector3(1.7, .22, .7), BT, "stone")
+	for i in range(1, N): var y := -T * i / N; var x := -.7 + (i - .5) * st; k.box(Vector3(x, y - .16, -.935), Vector3(st + .02, .32, 1.43), BT, "stone"); k.box(Vector3(x + st / 2 - .012, y - .004, -.935), Vector3(.035, .014, 1.42), Color(.16, .16, .17), "metal")
+	var v0 := Vector3(-.7, .92, -.30); var v1 := Vector3(x1, .92 - T, -.30); k.rod(v0 - Vector3(.5, 0, 0), v0, .021, Color(.55, .08, .06), 12, "metal"); k.rod(v0, v1, .021, Color(.55, .08, .06), 12, "metal"); k.rod(v1, v1 + Vector3(.5, 0, 0), .021, Color(.55, .08, .06), 12, "metal")
+	for i in 7: var p := v0.lerp(v1, (i + .5) / 7.0); k.rod(p, p + Vector3(0, -.05, .075), .009, Color(.3, .3, .31), 8, "metal")
+	for q in [[-.42, .030, Color(.62, .06, .05)], [-.52, .018, Color(.55, .36, .2)]]: k.rod(Vector3(-.7, ya - .10, zb + .08 - (q[0] + .42) * .8), Vector3(x1, yb - .10, zb + .08 - (q[0] + .42) * .8), q[1], q[2], 10, "metal")
+	# Plakate, Schilder, Leuchten
+	for i in 4: var x := .9 + i * 1.75; var y := 1.55 - T * (x + .7) / (N * st); Gear.bev(k, Vector3(x, y, zb + .012), Vector3(.62, .86, .02), .004, [Color(.60, .07, .055), Color(.10, .10, .11), Color(.80, .78, .72), Color(.10, .10, .11)][i], "carpet"); sign_(n, Vector3(x, y, zb + .03), ["BOXEN\nMMA\nK1", "FIGHT\nNIGHT", "OHNE FLEISS\nKEIN STAHL", "STAHL\nWERK"][i], [.15, .17, .085, .17][i], Kit.PAPER if i != 2 else Color(.12, .1, .1), 0.0, false)
+	k.box(Vector3(xm - .4, yb - .05, -.60), Vector3(1.1, .05, .10), Color(1, .98, .94), "emit3"); k.box(Vector3(-1.7, ya - .05, -.95), Vector3(1.1, .05, .10), Color(1, .98, .94), "emit3"); k.box(Vector3(2.6, ya - .65 * 3.3 - .07, -.95), Vector3(.12, .06, .6), Color(1, .95, .85), "emit3")
+	Gear.bev(k, Vector3(-1.0, 2.76, .06), Vector3(2.0, .52, .07), .012, Color(.05, .05, .055), "metal"); Gear.bev(k, Vector3(-2.62, 3.25, .55), Vector3(.05, .75, .95), .012, Color(.05, .05, .055), "metal"); k.rod(Vector3(-2.62, 3.5, 0), Vector3(-2.62, 3.5, .1), .02, Furn.DK, 8, "metal"); k.box(Vector3(xe - .02, -T + 1.75, -.93), Vector3(.02, .42, 1.2), Color(.05, .05, .055), "metal")
+	fin(n, k, false); sign_(n, Vector3(-1.0, 2.85, .105), "STAHLWERK", .26, Color(1.0, .25, .16)); sign_(n, Vector3(-1.0, 2.61, .105), "BOXEN & MMA IM KELLER", .10, Kit.PAPER)
+	for q in [[.03, PI / 2], [-.03, -PI / 2]]: sign_(n, Vector3(-2.62 + q[0], 3.38, .55), "STAHL\nWERK", .20, Color(1.0, .25, .16), q[1]); sign_(n, Vector3(-2.62 + q[0], 3.0, .55), "Keller", .12, Kit.PAPER, q[1])
+	sign_(n, Vector3(xe - .035, -T + 1.75, -.93), "STAHLWERK", .19, Color(1.0, .25, .16), -PI / 2)
+	door(n, -1.4, 1.15, 2.2, Color(.20, .21, .23)); lamp(n, Vector3(-1.7, 2.0, -.95), 1.5, 5); lamp(n, Vector3(2.4, -.4, -.95), 1.5, 5.5, Color(1, .93, .82)); lamp(n, Vector3(xm, yb - .4, -1.0), 1.6, 5.5, Color(1, .93, .82)); lamp(n, Vector3(-1.7, 3.1, 1.1), 1.0, 5, Color(1, .8, .6))
+	# Kollision
+	_wall(n, Vector3(-1.7, -.25, -.7), Vector3(2.0, .5, 2.0)); _wall(n, Vector3(-1.4, -.16, .6), Vector3(1.9, .24, .75)); _wall(n, Vector3(xm, -T - .25, -1.2), Vector3(1.9, .5, 2.2))
+	var L := Vector2(N * st, T).length(); var sb := StaticBody3D.new(); var c := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(L + .1, .3, 1.7); c.shape = bs; sb.add_child(c); var a := -atan2(T, N * st); sb.basis = Basis(Vector3.BACK, a); sb.position = Vector3(-.7 + N * st / 2, -T / 2, -.93) - sb.basis.y * .15; n.add_child(sb)
+	var kz := KellerZone.new(); kz.t = T; kz.xe = xe; n.add_child(kz)
+## Im Treppenhaus zaehlt der Gelaendeboden nicht, sonst kaeme man nicht nach unten
+class KellerZone extends Node3D:
+	var t := 5.0
+	var xe := 9.0
+	var bo: StaticBody3D
+	func _physics_process(_dt: float) -> void:
+		var P := G.player; if not is_instance_valid(P): return
+		var q := to_local(P.global_position); var drin := q.x > -2.7 and q.x < xe + .3 and q.z > -2.2 and q.z < -.12 and q.y < 1.5 and q.y > -t - 1.0
+		if drin == (bo != null): return
+		if drin:
+			var c: Node = get_parent().get_parent(); bo = c.get_meta("boden", null) if c.has_meta("boden") else null
+			if bo: P.add_collision_exception_with(bo); P.keller = [bo.get_rid()]
+		else: _raus()
+	func _raus() -> void:
+		if bo and is_instance_valid(bo) and is_instance_valid(G.player): G.player.remove_collision_exception_with(bo)
+		if is_instance_valid(G.player): G.player.keller = []
+		bo = null
+	func _exit_tree() -> void: _raus()
 static func _gym_bau(b: MB, h: float) -> void:
 	var P := Color(.10, .105, .115); var RD := Gear.RD
 	# Sockel gestrichen, roter Streifen, Leiste
-	for q in [[Vector3(-3.15, .62, -15.985), Vector3(16.7, 1.24, .02)], [Vector3(-11.485, .62, -8), Vector3(.02, 1.24, 16)], [Vector3(5.185, .62, -8), Vector3(.02, 1.24, 16)], [Vector3(-8.2, .62, -.015), Vector3(6.6, 1.24, .02)]]: b.box(q[0], q[1], P, "plaster"); b.box(q[0] + Vector3(0, .65, 0), Vector3(maxf(q[1].x, .03), .05, maxf(q[1].z, .03)), RD, "plaster"); b.box(q[0] - Vector3(0, .57, 0), Vector3(maxf(q[1].x, .05), .10, maxf(q[1].z, .05)), Color(.05, .05, .055), "rubber")
+	for q in [[Vector3(-3.15, .62, -15.985), Vector3(16.7, 1.24, .02)], [Vector3(-11.485, .62, -8), Vector3(.02, 1.24, 16)], [Vector3(5.185, .62, -9.15), Vector3(.02, 1.24, 13.7)], [Vector3(-8.2, .62, -.015), Vector3(6.6, 1.24, .02)]]: b.box(q[0], q[1], P, "plaster"); b.box(q[0] + Vector3(0, .65, 0), Vector3(maxf(q[1].x, .03), .05, maxf(q[1].z, .03)), RD, "plaster"); b.box(q[0] - Vector3(0, .57, 0), Vector3(maxf(q[1].x, .05), .10, maxf(q[1].z, .05)), Color(.05, .05, .055), "rubber")
 	# Stahltraeger als Doppel-T, Lueftung, Rohre, Sprinkler
 	for i in 4: var z := -2.4 - i * 3.9; b.box(Vector3(-3.1, h - .05, z), Vector3(16.6, .025, .2), Color(.24, .25, .27), "metal"); b.box(Vector3(-3.1, h - .33, z), Vector3(16.6, .025, .2), Color(.24, .25, .27), "metal"); b.box(Vector3(-3.1, h - .19, z), Vector3(16.6, .27, .02), Color(.20, .21, .23), "metal"); for k in 12: b.box(Vector3(-10.8 + k * 1.4, h - .19, z), Vector3(.02, .27, .18), Color(.20, .21, .23), "metal")
 	b.rod(Vector3(-11.4, h - .62, -6.6), Vector3(5.1, h - .62, -6.6), .20, Color(.62, .63, .65), 22, "metal"); for i in 14: b.torus(Vector3(-11 + i * 1.2, h - .62, -6.6), .205, .012, Color(.7, .71, .73), 22, "metal", Gear.AX)
 	for i in 5: var x := -9.6 + i * 3.2; b.box(Vector3(x, h - .84, -6.6), Vector3(.42, .05, .26), Color(.5, .51, .53), "metal"); for k in 5: b.box(Vector3(x, h - .87, -6.69 + k * .045), Vector3(.38, .008, .012), Color(.15, .15, .16), "metal")
 	for q in [[-.35, .024, Color(.62, .06, .05)], [-.47, .018, Color(.55, .36, .2)], [-.56, .018, Color(.5, .5, .52)]]: b.rod(Vector3(-11.4, h - .45, q[0] - 14.6), Vector3(5.1, h - .45, q[0] - 14.6), q[1], q[2], 10, "metal"); for i in 9: b.box(Vector3(-10.6 + i * 1.9, h - .43, q[0] - 14.6), Vector3(.03, .08, .06), Color(.4, .4, .42), "metal")
 	# Haengeleuchten
-	for i in 3: for k in 3: var c := Vector3(-9.2 + i * 6.2, h - .92, -3 - k * 5); Gear.bev(b, c + Vector3(0, .05, 0), Vector3(1.86, .07, .20), .02, Color(.13, .13, .14), "metal"); b.box(c + Vector3(0, .008, 0), Vector3(1.78, .012, .14), Color(1, .98, .94), "emit3"); for x in [-.7, .7]: b.rod(c + Vector3(x, .08, 0), c + Vector3(x, .92, 0), .004, Furn.CH, 5, "chrome")
+	for i in 3: for k in 3: var c := Vector3(-9.2 + i * 6.2, h - .52, -3 - k * 5); Gear.bev(b, c + Vector3(0, .05, 0), Vector3(1.86, .07, .20), .02, Color(.13, .13, .14), "metal"); b.box(c + Vector3(0, .008, 0), Vector3(1.78, .012, .14), Color(1, .98, .94), "emit3"); for x in [-.7, .7]: b.rod(c + Vector3(x, .08, 0), c + Vector3(x, .52, 0), .004, Furn.CH, 5, "chrome")
 static func _gym_moebel(b: MB) -> void:
 	var P := Color(.10, .105, .115)
 	Gear.at(b, Vector3(-2.4, 0, -15.35), 0, func(): Gear.plyo(b)); Gear.at(b, Vector3(-1.05, 0, -15.95), 0, func(): Gear.speedbag(b)); for i in 2: Gear.at(b, Vector3(-9.4 + i * .96, 0, -15.95), 0, func(): Gear.bars(b))
@@ -149,7 +204,7 @@ static func _gym_moebel(b: MB) -> void:
 		var w := 6.0 if q[2] == 0.0 else 1.6; var pp := Vector3(q[0], 3.05 if q[2] == 0.0 else 2.6, q[1]); Gear.bev(b, pp, Vector3(w, .8, .03) if q[2] == 0.0 else Vector3(.03, 1.4, w), .01, q[3], "carpet")
 	# Spiegelwand
 	for i in 3: var z := -5.55 - i * 2.35; Gear.bev(b, Vector3(5.165, 1.5, z), Vector3(.03, 2.24, 2.32), .008, Color(.12, .12, .13), "metal")
-	Gear.bev(b, Vector3(-1.6, 3.55, .07), Vector3(8.4, .85, .08), .015, Color(.05, .05, .055), "metal"); 
+	pass; 
 # ---- Netto
 func _netto(n: Node3D, s: Dictionary) -> void: NettoIn.build(self, n, s)
 # ---- Loft Sophienstrasse 4

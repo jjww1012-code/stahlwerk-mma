@@ -67,6 +67,9 @@ static func clean(pr: PackedFloat32Array, rd: Dictionary, h: PackedFloat32Array,
 	var out := PackedFloat32Array(); var sig: Array = []
 	for i in range(0, pr.size(), 5):
 		var t := int(pr[i]); var p := Vector2(pr[i + 1], pr[i + 3]); var ry := pr[i + 4]; var ok := true; var moved := false
+		var im := false # nichts in Tunneleinfahrten stellen
+		for q in G.world.portals: var w := p - Vector2(q[0], q[2]); if absf(w.x) < 40 and absf(w.y) < 40: var ta: float = w.x * q[3] + w.y * q[4]; if ta > -3.0 and ta < 26.0 and absf(w.x * q[4] - w.y * q[3]) < q[5] + 1.6: im = true
+		if im: continue
 		if t in [13, 14, 15]: out.append_array(pr.slice(i, i + 5)); continue
 		if t == 2:
 			var c := _road(p, rd); if c.size() and c.d < c.w - .7: continue
@@ -118,10 +121,28 @@ static func place(n: Node3D, body: StaticBody3D, pr: PackedFloat32Array, _o: Vec
 		if t in [3, 4, 5, 9, 13, 15]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.set_meta("cars", cars); var lp: Array = []; for i in range(0, pr.size(), 5): if int(pr[i]) == 1: lp.append(Vector3(pr[i + 1], pr[i + 2], pr[i + 3]))
 	n.set_meta("lamps", lp)
+## Einfahrt Michaelstunnel: Sandstein mit Bogen, Betonring, Schild, Ampeln, Hoehenbegrenzung
+static func _michael(n: Node3D, body: StaticBody3D, b: MB, hw: float) -> void:
+	var S := Color(.64, .47, .38); var B := Color(.62, .61, .58); var H := 8.6; var W := hw + 6.5; var a := 5.08; var P := []; for i in 17: var w := PI - PI * i / 16.0; P.append(Vector2(a * cos(w), 3.15 + 2.28 * sin(w)))
+	P.push_front(Vector2(-a, -.6)); P.append(Vector2(a, -.6))
+	for i in P.size() - 1:
+		var p: Vector2 = P[i]; var q: Vector2 = P[i + 1]; var pp := Vector2(p.x, H) if p.y > 3 and q.y > 3 else p; var qq := Vector2(q.x, H) if p.y > 3 and q.y > 3 else q
+		if p.y > 3 and q.y > 3: b.quad(Vector3(p.x, p.y, .3), Vector3(q.x, q.y, .3), Vector3(qq.x, qq.y, .3), Vector3(pp.x, pp.y, .3), S, "stone")
+		b.quad(Vector3(p.x, p.y, .62), Vector3(p.x, p.y, -1.6), Vector3(q.x, q.y, -1.6), Vector3(q.x, q.y, .62), B, "plaster"); b.quad(Vector3(q.x, q.y, .62), Vector3(q.x, q.y, -1.6), Vector3(p.x, p.y, -1.6), Vector3(p.x, p.y, .62), B, "plaster")
+		var m := Vector2(0, 2.6); var p2 := p + (p - m).normalized() * .55; var q2 := q + (q - m).normalized() * .55; if p.y < 0: p2.y = p.y
+		if q.y < 0: q2.y = q.y
+		b.quad(Vector3(p.x, p.y, .62), Vector3(q.x, q.y, .62), Vector3(q2.x, q2.y, .62), Vector3(p2.x, p2.y, .62), B, "stone"); b.quad(Vector3(p2.x, p2.y, .62), Vector3(q2.x, q2.y, .62), Vector3(q2.x, q2.y, .2), Vector3(p2.x, p2.y, .2), B, "stone")
+	for s in [-1.0, 1.0]:
+		b.box(Vector3(s * (a + W) / 2, H / 2 - 1.5, -.5), Vector3(W - a, H + 3, 1.6), S, "stone"); b.box(Vector3(s * (W - .5), H / 2 - 1.4, -.3), Vector3(1.2, H + 3.4, 2.0), S.lightened(.08), "stone")
+		b.box(Vector3(s * (a + 1.25), 2.9, .75), Vector3(.34, 1.0, .28), Color(.05, .05, .055), "metal"); for k in 3: b.ball(Vector3(s * (a + 1.25), 3.2 - k * .3, .90), .10, [Color(.25, .03, .02), Color(.25, .17, .02), Color(.1, 1.0, .35)][k], 12, "std" if k < 2 else "emit")
+	b.box(Vector3(0, H + .2, -.4), Vector3(W * 2 + .5, .45, 2.3), S.lightened(.14), "stone"); b.box(Vector3(0, H + .5, -.4), Vector3(W * 2 + .1, .2, 1.9), S, "stone"); b.box(Vector3(0, 6.75, .72), Vector3(6.4, .85, .10), Color(.04, .13, .40), "std"); b.box(Vector3(0, 6.75, .70), Vector3(6.55, 1.0, .09), Color(.9, .9, .9), "std")
+	var mi := MeshInstance3D.new(); mi.mesh = b.mesh(); n.add_child(mi); var cs := CollisionShape3D.new(); var sh := mi.mesh.create_trimesh_shape(); sh.backface_collision = true; cs.shape = sh; body.add_child(cs)
+	var l := Label3D.new(); l.text = "Michaelstunnel  2,5 km"; l.font = Kit.font(700); l.font_size = 96; l.pixel_size = .0052; l.outline_size = 0; l.double_sided = false; l.visibility_range_end = 220; l.transform = b.xf * Transform3D(Basis(), Vector3(0, 6.75, .79)); n.add_child(l)
 static func portal(n: Node3D, body: StaticBody3D, t: Array) -> void:
 	# t: x,y,z,dx,dz(in den Berg),halbe Breite
 	var b := MB.new(); var hw: float = t[5] + 1.0; var c := Color(.62, .58, .52); var f := Vector3(-t[3], 0, -t[4]); b.xf = Transform3D(Basis(Vector3.UP.cross(f), Vector3.UP, f), Vector3(t[0], t[1], t[2]))
 	var W := hw + 5.0; var H := 9.5; var o := 5.5
+	if t[5] > 4.1 and (absf(t[0] + 543.62) < 2 or absf(t[0] - 721.87) < 2): _michael(n, body, b, hw); return
 	for s in [-1.0, 1.0]: b.box(Vector3(s * (hw + W) / 2, H / 2 - 1.5, -.5), Vector3(W - hw, H + 3, 1.6), c, "stone"); b.box(Vector3(s * (hw + .3), 2.7, -11), Vector3(.5, 6.5, 22), c.darkened(.2), "stone")
 	b.box(Vector3(0, (o + H) / 2, -.5), Vector3(hw * 2, H - o, 1.6), c, "stone"); b.box(Vector3(0, H + .15, -.4), Vector3(W * 2 + .6, .5, 2.2), c.lightened(.1), "stone"); b.box(Vector3(0, o + .3, -11), Vector3(hw * 2 + 1, .5, 22), c.darkened(.3), "stone")
 	b.box(Vector3(0, o + 1.3, .33), Vector3(minf(hw * 1.4, 6), .8, .06), Color(.05, .16, .42), "std")

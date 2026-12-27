@@ -71,7 +71,29 @@ func _physics_process(dt: float) -> void:
 	stepd += spd * dt; if fl and stepd > (1.5 if run else .78): stepd = 0; Sfx.play("step", -14 if not run else -9, randf_range(.8, 1.15))
 	hum.loco(spd * (-1.0 if a.y < -.2 else 1.0) if a.y >= -.2 else spd); if a.y < -.2 and hum.base == "walk": hum.base_sp = -absf(hum.base_sp)
 	if G.world and global_position.y < G.world.height(global_position.x, global_position.z) - 30: global_position.y = G.world.height(global_position.x, global_position.z) + 2
-	_bounds(self); _look()
+	_bounds(self); _look(); _fuesse()
+var keller: Array = []   # Gelaende, das im Treppenhaus zum Keller nicht zaehlt
+var _yalt := 0.0
+var _valt := 0.0
+var _hg := 0.0
+var _fg := [0.0, 0.0]
+var _fz := [0.0, 0.0]
+## Koerperhaltung: Huefte dreht in Laufrichtung, Lehnen beim Anlaufen, Bremsen und in Kurven, Fuesse stehen auf Schraegen und Stufen
+func _haltung(dt: float) -> void:
+	if dt <= 0: return
+	var l := global_basis.inverse() * Vector3(velocity.x, 0, velocity.z); var w := 0.0; if spd > .4: w = atan2(l.x, l.z) if l.z > -.15 else atan2(-l.x, -l.z)
+	var g := 1.0 - exp(-dt * 9.0); hum.rotation.y = lerp_angle(hum.rotation.y, clampf(w, -1.0, 1.0), g); var dreh := clampf(wrapf(rotation.y - _yalt, -PI, PI) / dt, -5, 5); _yalt = rotation.y; var be := clampf((spd - _valt) / dt, -14, 14); _valt = spd
+	hum.lean = hum.lean.lerp(Vector3(duck * .5 + clampf(be * .012, -.10, .13) + minf(spd / 6.0, 1.0) * .06, -hum.rotation.y * .85, clampf(-dreh * spd * .012, -.16, .16)), g)
+	var lo := 0.0; if spd < .25: lo = minf(_fz[0], _fz[1])
+	_hg = lerpf(_hg, lo, g); hum.hip_off = Vector3(0, -duck * .38 + _hg, -duck * .1); hum.ik.clear()
+	if spd < .25 and duck < .3 and is_on_floor():
+		for i in 2: _fg[i] = lerpf(_fg[i], _fz[i], g); var f: String = ["footL", "footR"][i]; if absf(_fg[i]) > .012: var p := hum.bpos(f); p.y = hum.global_position.y + _fg[i] + .088 * hum.hgt / 1.76; hum.ik.append([f, p, 1.0])
+	else: _fg = [0.0, 0.0]
+func _fuesse() -> void:
+	if spd > .25 or not hum or not hum.ready_ or not is_on_floor(): _fz = [0.0, 0.0]; return
+	var sp := get_world_3d().direct_space_state
+	for i in 2:
+		var p := hum.bpos(["footL", "footR"][i]); var r := PhysicsRayQueryParameters3D.create(Vector3(p.x, global_position.y + .5, p.z), Vector3(p.x, global_position.y - .45, p.z), 1 | 4 | 16); r.exclude = [get_rid()] + keller; var o := sp.intersect_ray(r); _fz[i] = clampf(o.position.y - global_position.y, -.32, .32) if o.size() else 0.0
 static func _bounds(n: Node3D) -> void:
 	var p := n.global_position; var r := Vector2(p.x, p.z).length(); if G.world and G.world.region == "bb" and r > 14900: var k := 14900.0 / r; n.global_position.x *= k; n.global_position.z *= k; G.toast.emit("Hier endet die Karte (15 km um den Leopoldsplatz)")
 	if G.world and G.world.region == "paris" and (p.x < -3300 or p.x > 1200 or p.z < -1450 or p.z > 1000): n.global_position.x = clampf(p.x, -3300, 1200); n.global_position.z = clampf(p.z, -1450, 1000); G.toast.emit("Hier endet Paris")
@@ -97,4 +119,4 @@ func _process(dt: float) -> void:
 	var y := rotation.y if true else yb; var o := Basis(Vector3.UP, y); var hd := Vector3(sin(bob) * .018 * b, h + absf(cos(bob)) * -.035 * b, .13 + duck * .12)
 	cam.global_position = t.origin + o * hd; cam.global_basis = o * Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, pitch); cam.fov = lerpf(cam.fov, 76.0 + b * 4.0 + fov_add, minf(1, dt * 6)); if shake > 0: cam.rotate_object_local(Vector3.RIGHT, sin(Time.get_ticks_msec() * .06) * shake * .05); cam.rotate_object_local(Vector3.BACK, cos(Time.get_ticks_msec() * .05) * shake * .05)
 	if third: cam.global_position += cam.global_basis * Vector3(.35, .1, 2.6)
-	hum.hip_off = Vector3(0, -duck * .38, -duck * .1); hum.lean.x = duck * .5
+	_haltung(dt)
