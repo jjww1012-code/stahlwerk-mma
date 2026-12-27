@@ -1,0 +1,60 @@
+import sys,os,math; os.environ["RING"]="i"; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from basis import *
+def einzeln(el):   # Wiederholungen aufloesen
+    r=[]
+    for e in flach(el):
+        q=list(e); z=q.pop() if isinstance(q[-1],dict) else {}
+        r+=[[q[0],q[1]+j*z.get("dx",0)]+q[2:] for j in range(int(z.get("n",1)))]
+    return r
+def teil(el,a,b,dy=0):   # Ausschnitt a..b der Front als eigene Wand (x ab a); breite Teile werden geschnitten, der Rest nach Mitte verteilt
+    r=[]
+    for e in einzeln(el):
+        e=list(e); t=e[0]; w={"F":3,"S":3,"X":3,"K":3,"Q":3,"U":3,"D":2,"G":2,"P":2,"B":3,"M":3,"T":3,"C":3,"E":3,"N":3,"L":3}.get(t)
+        li=t in "CENL"; B=e[w] if w else .2; x0=e[1] if li else e[1]-B/2; x1=x0+B
+        if t in "XCNL" and B>1.9:
+            u,v=max(x0,a),min(x1,b)
+            if v-u<.05: continue
+            e[w]=round(v-u,3); e[1]=round((u if li else (u+v)/2)-a,3)
+        else:
+            m=(x0+x1)/2
+            if not a<=m<b: continue
+            e[1]=round(e[1]-a,3)
+        if t not in "DGP": e[2]=round(e[2]+dy,3)
+        r.append(e)
+    return r
+
+# --- Bausteine Ring i
+def rolla(x,y,b,hh,zu=1.0,so="#d8d3c8",rahm="#4a3a30",art="zwei",r=.07,bank=True,ld=6,sims=None,feld=None):   # Fenster mit Rollladen (zu = Anteil geschlossen) und Rahmen
+    e=[]
+    if feld: e.append(["X",x,y-.18,b+.5,hh+.36,.012,feld,"putz"])
+    if zu<.97: e.append(["F",x,y,b,hh,art,"kein"])
+    else: e.append(["X",x,y,b,hh,.02,D(so,.9),"holz"])
+    e+=[["X",x+s*(b/2+r/2),y-.02,r,hh+.04+r,.05,rahm,"metall"] for s in(-1,1)]+[["X",x,y+hh,b,r,.05,rahm,"metall"]]
+    if zu>0:
+        z=hh*zu; n=max(2,round(ld*zu)); d=z/n; e+=[["X",x,y+hh-z+k*d+.012,b,d-.024,.045,so,"holz"] for k in range(n)]
+    if bank: e.append(["X",x,y-.1,b+2*r+.12,.08,.14,sims or rahm,"stein"])
+    return e
+def ort(L,ht,hf,c,xf=None,v=.42,d=.26,ue=.35):   # Ortgang: zwei schraege Bretter unter der Dachkante des Giebels
+    xf=L/2 if xf is None else xf; r=[]
+    for a,b in((0,xf),(L,xf)):
+        s=(hf-ht)/abs(b-a); q=a-ue*(1 if b>a else -1); r.append(["Y",a if 0 else L/2,0,[[q-L/2,ht-s*ue-d],[b-L/2,hf-d],[b-L/2,hf],[q-L/2,ht-s*ue]],v,c,"holz"])
+    return r
+def sockel(L,h_,c,v=.05,un=-.8,mat="putz"): return [["X",L/2,un,L,h_-un,v,c,mat]]
+def rohr(x,H,c="#8f9496",un=.1): return [["X",x,un,.1,H-un,.13,c,"metall"]]
+def rinne(L,H,c="#6b6460",v=.45): return [["X",L/2,H-.14,L+.2,.13,v,c,"metall"]]
+def bz(x,y,b=.5,hh=.28,c="#3a3634",r="#8a8580"): return [["X",x,y-.04,b+.1,hh+.08,.06,r,"stein"],["X",x,y,b,hh,.07,c,"metall"]]
+def gel(x,y,b,hh=1.0,c="#4a3a30",v=.3,ab=0,st=.13,o=.05): n=int(b/st); d=b/n; return [["X",x,y,b,.05,v,c,"metall",ab],["X",x,y+hh-o,b,o,v,c,"metall",v-.06],["X",x-b/2+d/2,y,.025,hh,v,c,"metall",v-.04,{"n":n,"dx":round(d,3)}]]
+def ziegel(x,y,b,hh,tief,c,n=5,ab=0): return [["X",x,y+k*hh/n,b,hh/n+.02,ab+tief*(1-k/n),D(c,.93+.05*(k%3)),"ziegel"] for k in range(n)]   # Pultdach vor der Wand
+def balken(x,y,b,hh,c,v=.05): return ["X",x,y,b,hh,v,c,"holz"]
+def strebe(x0,y0,x1,y1,c,b=.16,v=.045): return ["Y",0,0,[[x0-b/2,y0],[x0+b/2,y0],[x1+b/2,y1],[x1-b/2,y1]],v,c,"holz"]
+def ccw(e):
+    p=e[3]; s=sum(p[k][0]*p[(k+1)%len(p)][1]-p[(k+1)%len(p)][0]*p[k][1] for k in range(len(p)))
+    return e if s>0 else e[:3]+[p[::-1]]+e[4:]
+_ort=ort; _str=strebe
+def ort(*a,**k): return [ccw(e) for e in _ort(*a,**k)]
+def strebe(*a,**k): return ccw(_str(*a,**k))
+def gaube(x,y,b,hh,z,c,fc="#e6e5e1",fb=None,fh=None,dach="#5b5f63",glas=False,t=2.6,ue=.12):   # Kastengaube, Front z m hinter der Wand
+    fb=fb or b-.4; fh=fh or hh-.4; r=[["X",x,y,b,hh,t,c,"schiefer",-z-t],["X",x,y+hh,b+2*ue,.12,t+ue,dach,"metall",-z-t]]
+    r+=[["X",x,y+.12,fb+.14,fh+.14,.04,"#f1f0ec" if not glas else fc,"holz",-z],["X",x,y+.19,fb,fh,.02,"#33404c" if glas else fc,"metall" if glas else "holz",-z+.04]]
+    if not glas: r+=[["X",x,y+.19+k*fh/4,fb,.02,.015,D(fc,.8),"holz",-z+.06] for k in(1,2,3)]
+    else: r.append(["X",x,y+.19,.07,fh,.03,fc,"holz",-z+.04])
+    return r

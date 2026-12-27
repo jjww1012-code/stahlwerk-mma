@@ -1,0 +1,363 @@
+[
+ {
+  "id": 264005745,
+  "a": "Lichtentaler Straße 15",
+  "col": "#ecd2a4",
+  "roof": "#5a3a30",
+  "rt": "ziegel",
+  "st": 6,
+  "sv": 3,
+  "bal": [
+   3
+  ],
+  "awn": "#7d8a78",
+  "shop": null,
+  "why": "Baden-Baden-L6230-Lichtentaler Str-Nr15-2022-gje.jpg"
+ },
+ {
+  "id": 264013065,
+  "a": "Lichtentaler Straße 17",
+  "col": "#efe9da",
+  "roof": "#3a3a3e",
+  "rt": "schiefer",
+  "st": 6,
+  "sv": 2,
+  "bal": [],
+  "awn": "#3a3a3a",
+  "shop": null,
+  "why": "Baden-Baden-L6016-Lichtentaler Str-Nr17-23-2012-gje.jpg"
+ },
+ {
+  "id": 264013081,
+  "a": "Lichtentaler Straße 19",
+  "col": "#f0ebdd",
+  "roof": "#3f3b3a",
+  "rt": "schiefer",
+  "st": 6,
+  "sv": 1,
+  "bal": [],
+  "awn": "#26262a",
+  "shop": "HOTEL LÖHR",
+  "why": "Baden-Baden-L6016-Lichtentaler Str-Nr17-23-2012-gje.jpg"
+ },
+ {
+  "id": 264013083,
+  "a": "Lichtentaler Straße 21",
+  "col": "#dfe3b4",
+  "roof": null,
+  "rt": null,
+  "st": 6,
+  "sv": 0,
+  "bal": [
+   1
+  ],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-L6016-Lichtentaler Str-Nr17-23-2012-gje.jpg"
+ },
+ {
+  "id": 264013085,
+  "a": "Lichtentaler Straße 23",
+  "col": "#f0e2b4",
+  "roof": "#8a3d28",
+  "rt": "ziegel",
+  "st": 6,
+  "sv": 1,
+  "bal": [
+   2
+  ],
+  "awn": "#d9a441",
+  "shop": "Wohlfühlladen",
+  "why": "Baden-Baden-L6016-Lichtentaler Str-Nr17-23-2012-gje.jpg"
+ },
+ {
+  "id": 264013087,
+  "a": "Lichtentaler Straße 25",
+  "col": "#b9713f",
+  "roof": "#2c2c30",
+  "rt": "schiefer",
+  "st": 6,
+  "sv": 3,
+  "bal": [
+   1,
+   2,
+   3
+  ],
+  "awn": "#e0b040",
+  "shop": null,
+  "why": "Baden-Baden-Augustaplatz-42-Fontaene-Haeuser-gje.jpg"
+ },
+ {
+  "id": 263987928,
+  "a": "Lichtentaler Straße 27",
+  "col": "#f3e8cc",
+  "roof": null,
+  "rt": null,
+  "st": 6,
+  "sv": 1,
+  "bal": [
+   1,
+   2
+  ],
+  "awn": null,
+  "shop": "La Bottega",
+  "why": "Baden-Baden-Augustaplatz-56-Haeuser-gje.jpg"
+ },
+ {
+  "id": 263987936,
+  "a": "",
+  "col": "#e8a98c",
+  "roof": "#4a3a33",
+  "rt": "ziegel",
+  "st": 6,
+  "sv": 1,
+  "bal": [],
+  "awn": "#f0eee8",
+  "shop": "STORCH-BELLER",
+  "why": "Baden-Baden-Augustaplatz-48-Haeuser-gje.jpg"
+ },
+ {
+  "id": 263987927,
+  "a": "Lichtentaler Straße 31",
+  "col": "#f2cf6b",
+  "roof": "#b5522e",
+  "rt": "ziegel",
+  "st": 6,
+  "sv": 1,
+  "bal": [],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-Augustaplatz-52-Haeuser-gje.jpg"
+ },
+ {
+  "id": 3770476,
+  "a": "Lichtentaler Straße 33",
+  "col": "#c9c3b4",
+  "roof": null,
+  "rt": null,
+  "st": 2,
+  "sv": 0,
+  "bal": [],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-L6804-Lichtentaler Str-Nr33-2012-gje.jpg"
+ },
+ {
+  "id": 264013088,
+  "a": "Merkurstraße 6",
+  "col": "#efc3a6",
+  "roof": "#3c3c42",
+  "rt": "schiefer",
+  "st": 1,
+  "sv": 3,
+  "bal": [
+   1,
+   2
+  ],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-M6114-Merkurstr-Nr6-Ecke Feuerhausstr-2022-gje.jpg"
+ },
+ {
+  "id": 264013071,
+  "a": "Merkurstraße 4",
+  "col": "#dcd3a8",
+  "roof": null,
+  "rt": null,
+  "st": 1,
+  "sv": 1,
+  "bal": [
+   1,
+   2
+  ],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-M6114-Merkurstr-Nr6-Ecke Feuerhausstr-2022-gje.jpg"
+ },
+ {
+  "id": 264005736,
+  "a": "Merkurstraße 3",
+  "col": "#f0d498",
+  "roof": "#4b4240",
+  "rt": "ziegel",
+  "st": 1,
+  "sv": 0,
+  "bal": [],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-M6106-Merkurstr-Nr3-5-2022-gje.jpg"
+ },
+ {
+  "id": 264005738,
+  "a": "Merkurstraße 5",
+  "col": "#f0d498",
+  "roof": "#4b4240",
+  "rt": "ziegel",
+  "st": 6,
+  "sv": 0,
+  "bal": [],
+  "awn": "#f2f0ea",
+  "shop": "VICKERMANN UND STOYA",
+  "why": "Baden-Baden-M6106-Merkurstr-Nr3-5-2022-gje.jpg"
+ },
+ {
+  "id": 264005726,
+  "a": "Merkurstraße 7",
+  "col": "#b5533a",
+  "roof": "#59606b",
+  "rt": "schiefer",
+  "st": 1,
+  "sv": 3,
+  "bal": [
+   1,
+   2,
+   3
+  ],
+  "awn": null,
+  "shop": "ETOL",
+  "why": "Baden-Baden-M6118-Merkurstr-Nr7-Hotel Etol-2022-gje.jpg"
+ },
+ {
+  "id": 727209579,
+  "a": "Merkurstraße 9",
+  "col": "#e2965a",
+  "roof": null,
+  "rt": null,
+  "st": 1,
+  "sv": 0,
+  "bal": [],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-M6118-Merkurstr-Nr7-Hotel Etol-2022-gje.jpg"
+ },
+ {
+  "id": 115277598,
+  "a": "",
+  "col": "#edc4b0",
+  "roof": "#4a3a33",
+  "rt": "ziegel",
+  "st": 1,
+  "sv": 0,
+  "bal": [],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-Palais Gagarin-05-2020-gje.jpg"
+ },
+ {
+  "id": 263291050,
+  "a": "Ludwig-Wilhelm-Platz 11",
+  "col": "#d8ab72",
+  "roof": "#44464c",
+  "rt": "schiefer",
+  "st": 1,
+  "sv": 3,
+  "bal": [
+   1,
+   2
+  ],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-L8004-Ludwig-Wilhelm-Platz-Nr3-11-2022-gje.jpg"
+ },
+ {
+  "id": 263291058,
+  "a": "Ludwig-Wilhelm-Platz 9",
+  "col": "#efece2",
+  "roof": "#4a4643",
+  "rt": "schiefer",
+  "st": 1,
+  "sv": 1,
+  "bal": [
+   1,
+   2
+  ],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-L8004-Ludwig-Wilhelm-Platz-Nr3-11-2022-gje.jpg"
+ },
+ {
+  "id": 263291057,
+  "a": "Ludwig-Wilhelm-Platz 7",
+  "col": "#ece4cf",
+  "roof": null,
+  "rt": null,
+  "st": 1,
+  "sv": 5,
+  "bal": [
+   1
+  ],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-L8004-Ludwig-Wilhelm-Platz-Nr3-11-2022-gje.jpg"
+ },
+ {
+  "id": 263289109,
+  "a": "Ludwig-Wilhelm-Platz 5",
+  "col": "#d9d3bf",
+  "roof": null,
+  "rt": null,
+  "st": 1,
+  "sv": 3,
+  "bal": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-L8126-Ludwig-Wilhelm-Platz-Nr5-Lichtentaler Str-Nr28-2022-gje.jpg"
+ },
+ {
+  "id": 263292820,
+  "a": "Lichtentaler Straße 46",
+  "col": "#d98f78",
+  "roof": null,
+  "rt": null,
+  "st": 6,
+  "sv": 0,
+  "bal": [],
+  "awn": null,
+  "shop": "ELEKTRO",
+  "why": "Baden-Baden-L6022-Lichtentaler Str-Nr46-40-2020-gje.jpg"
+ },
+ {
+  "id": 263292819,
+  "a": "Lichtentaler Straße 44",
+  "col": "#eef0f2",
+  "roof": null,
+  "rt": null,
+  "st": 6,
+  "sv": 0,
+  "bal": [],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-L6022-Lichtentaler Str-Nr46-40-2020-gje.jpg"
+ },
+ {
+  "id": 263292818,
+  "a": "Lichtentaler Straße 42",
+  "col": "#eceae6",
+  "roof": null,
+  "rt": null,
+  "st": 0,
+  "sv": 0,
+  "bal": [],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-L6022-Lichtentaler Str-Nr46-40-2020-gje.jpg"
+ },
+ {
+  "id": 89133278,
+  "a": "Ludwig-Wilhelm-Platz 1",
+  "col": "#b9a37e",
+  "roof": "#4a4d54",
+  "rt": "schiefer",
+  "st": 5,
+  "sv": 0,
+  "bal": [],
+  "awn": null,
+  "shop": null,
+  "why": "Baden-Baden-Evangelische Stadtkirche-Augustaplatz-12-Fontaene-2021-gje.jpg"
+ }
+]

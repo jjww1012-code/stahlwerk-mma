@@ -1,0 +1,1 @@
+cd "$SP/sandkasten"; for i in $(echo $1 | tr , ' '); do echo "== $i"; "$SP/venv/bin/python" "$SP/neu/e_haus_dbg.py" --bild $i 2>&1 | grep "WAND\|Error\|line" | sed 's/Counter//' | awk '{print}' ; done

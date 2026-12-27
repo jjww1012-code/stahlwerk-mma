@@ -1,0 +1,7 @@
+0 150 Haeuser 88 mit Foto 56
+150 300 Haeuser 319 mit Foto 170
+300 500 Haeuser 424 mit Foto 125
+500 750 Haeuser 766 mit Foto 84
+750 1000 Haeuser 593 mit Foto 31
+Haeuser mit Foto 9523 noetige Fotos 9885
+[('?', 3566), ('Hauptstraße', 562), ('Rheinstraße', 146), ('Leiboldstraße', 99), ('Steinbacher Straße', 80), ('Ötigheimer Weg', 78), ('Yburgstraße', 76), ('Vimbucher Straße', 74), ('Kirchstraße', 66), ('Weinstraße', 65), ('Hurststraße', 64), ('Zaystraße', 62), ('Fremersbergstraße', 58), ('Gernsbacher Straße', 57), ('Eisenbahnstraße', 56), ('Zeller Straße', 52), ('Lange Straße', 51), ('Erlenstraße', 47), ('Kaiserstraße', 47), ('Kirchwegstraße', 46), ('Lichtentaler Straße', 46), ('Bahnhofstraße', 45), ('Litzlunger Straße', 45), ('Bachstraße', 44), ('Karlsruher Straße', 44), ('Liedelshofer Straße', 44), ('Kapellenstraße', 43), ('Weitenunger Straße', 43), ('Beuerner Straße', 43), ('Ottenhofener Straße', 39)]

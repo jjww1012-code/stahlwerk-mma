@@ -1,0 +1,1 @@
+rm -f $SP/s_*.jpg; zsh $SP/g.sh 60 --path . test/hum.tscn -- $SP/s | grep -vE "^\[|leaked|finalize|handle_crash|====|Dumping|Load addr|Engine version"; $SP/venv/bin/python $SP/tools/mont.py $SP/m.jpg 2

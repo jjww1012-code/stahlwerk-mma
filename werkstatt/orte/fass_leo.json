@@ -1,0 +1,645 @@
+[
+{
+"id": 264217324,
+"a": "Lichtentaler Straße 2",
+"col": "#e8cf8a",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 2,
+"bal": [
+2
+],
+"awn": null,
+"shop": "GERO MURE",
+"why": "Baden-Baden-L6024-Lichtentaler_Str-Sophienstr-Leopoldsplatz--2021-gje.jpg"
+},
+{
+"id": 264217333,
+"a": "Sophienstraße 8",
+"col": "#c3c08a",
+"roof": "#7a4a38",
+"rt": "ziegel",
+"st": 6,
+"sv": 0,
+"bal": [
+1
+],
+"awn": null,
+"shop": "N°8",
+"why": "Baden-Baden-L6024-Lichtentaler_Str-Sophienstr-Leopoldsplatz--2021-gje.jpg"
+},
+{
+"id": 264217328,
+"a": "Lichtentaler Straße 4",
+"col": "#c4b8ae",
+"roof": "#7a4a38",
+"rt": "ziegel",
+"st": 6,
+"sv": 1,
+"bal": [
+3
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L6024-Lichtentaler_Str-Sophienstr-Leopoldsplatz--2021-gje.jpg"
+},
+{
+"id": 264219404,
+"a": "",
+"col": "#f0efea",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 1,
+"sv": 0,
+"bal": [
+1
+],
+"awn": null,
+"shop": "Sparkasse",
+"why": "Baden-Baden-L6024-Lichtentaler_Str-Sophienstr-Leopoldsplatz--2021-gje.jpg"
+},
+{
+"id": 264217315,
+"a": "Sophienstraße 6",
+"col": "#b49c80",
+"roof": null,
+"rt": null,
+"st": 6,
+"sv": 2,
+"bal": [
+1,
+2,
+3
+],
+"awn": "#efeae0",
+"shop": null,
+"why": "Baden-Baden-S5006-Sophienstr-Nr6-2022-gje.jpg"
+},
+{
+"id": 141926181,
+"a": "Sophienstraße 4",
+"col": "#e4d79f",
+"roof": null,
+"rt": null,
+"st": 6,
+"sv": 1,
+"bal": [],
+"awn": "#a01f2a",
+"shop": null,
+"why": "Baden_Baden_-_Sophienstraße_-_View_NE.jpg"
+},
+{
+"id": 264013074,
+"a": "Sophienstraße 10",
+"col": "#c9c4bb",
+"roof": null,
+"rt": null,
+"st": 2,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": "BW-Bank",
+"why": "Baden-Baden-Brunnen_auf_dem_Leopoldsplatz-14-2021-gje.jpg"
+},
+{
+"id": 264013075,
+"a": "Sophienstraße 12",
+"col": "#a39784",
+"roof": null,
+"rt": null,
+"st": 6,
+"sv": 5,
+"bal": [],
+"awn": null,
+"shop": "Amadeus",
+"why": "Baden-Baden-Brunnen_auf_dem_Leopoldsplatz-14-2021-gje.jpg"
+},
+{
+"id": 264013077,
+"a": "Sophienstraße 14",
+"col": "#a89a85",
+"roof": null,
+"rt": null,
+"st": 6,
+"sv": 2,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-Brunnen_auf_dem_Leopoldsplatz-14-2021-gje.jpg"
+},
+{
+"id": 264013059,
+"a": "Lichtentaler Straße 1",
+"col": "#c6b5a2",
+"roof": null,
+"rt": null,
+"st": 6,
+"sv": 5,
+"bal": [
+1
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden__das_nördliche_Ende_der_Lichtentaler_Straße.JPG"
+},
+{
+"id": 264013056,
+"a": "Lichtentaler Straße 3",
+"col": "#eee9dc",
+"roof": null,
+"rt": null,
+"st": 6,
+"sv": 2,
+"bal": [
+1,
+3
+],
+"awn": null,
+"shop": "Albert",
+"why": "Baden-Baden__das_nördliche_Ende_der_Lichtentaler_Straße.JPG"
+},
+{
+"id": 264005752,
+"a": "Lichtentaler Straße 5",
+"col": "#d3dae2",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 0,
+"bal": [
+2
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L6032-Lichtentaler_Str-Nr9-Baustelle-2026-gje.jpg"
+},
+{
+"id": 264005754,
+"a": "Lichtentaler Straße 7",
+"col": "#b9ad98",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 2,
+"bal": [
+1,
+2,
+3
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden__das_nördliche_Ende_der_Lichtentaler_Straße.JPG"
+},
+{
+"id": 264219415,
+"a": "Sophienstraße 3a",
+"col": "#e8e0ce",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 1,
+"bal": [
+1,
+2,
+3
+],
+"awn": "#f0ece2",
+"shop": null,
+"why": "Baden-Baden-Leopoldsplatz-50-2021-gje.jpg"
+},
+{
+"id": 264219408,
+"a": "Luisenstraße 1",
+"col": "#dcd8ce",
+"roof": "#5a4c46",
+"rt": "schiefer",
+"st": 6,
+"sv": 1,
+"bal": [],
+"awn": null,
+"shop": "KIND",
+"why": "Baden-Baden-L9002-Luisenstr-ab_Nr1-2022-gje.jpg"
+},
+{
+"id": 264219411,
+"a": "Luisenstraße 1a",
+"col": "#dccfb2",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 1,
+"bal": [],
+"awn": null,
+"shop": "JUWELIER GRACE",
+"why": "Baden-Baden-L9004-Luisenstr-Nr1A-Inselstr-Nr1-2022-gje.jpg"
+},
+{
+"id": 264219414,
+"a": "",
+"col": "#d6d2ca",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 2,
+"bal": [],
+"awn": "#1f4a3c",
+"shop": null,
+"why": "Baden-Baden-L9004-Luisenstr-Nr1A-Inselstr-Nr1-2022-gje.jpg"
+},
+{
+"id": 264678091,
+"a": "Luisenstraße 6",
+"col": "#e4d8b4",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 2,
+"bal": [
+1,
+2,
+3
+],
+"awn": "#cfc6b2",
+"shop": null,
+"why": "Baden-Baden-L9006-Luisenstr-ab_Nr6-2022-gje.jpg"
+},
+{
+"id": 264685332,
+"a": "Luisenstraße 20",
+"col": "#d3ab88",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 0,
+"bal": [
+2
+],
+"awn": null,
+"shop": "IMFOSA",
+"why": "Baden-Baden-L9008-Luisenstr-Nr20-12-Sternstr-2022-gje.jpg"
+},
+{
+"id": 264685329,
+"a": "Luisenstraße 18",
+"col": "#cfc0b0",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 1,
+"sv": 5,
+"bal": [
+1,
+2,
+3
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L9008-Luisenstr-Nr20-12-Sternstr-2022-gje.jpg"
+},
+{
+"id": 264685327,
+"a": "Luisenstraße 16",
+"col": "#d8cfbd",
+"roof": null,
+"rt": null,
+"st": 1,
+"sv": 1,
+"bal": [
+1,
+2
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L9008-Luisenstr-Nr20-12-Sternstr-2022-gje.jpg"
+},
+{
+"id": 264685325,
+"a": "Luisenstraße 14",
+"col": "#dcd7ca",
+"roof": null,
+"rt": null,
+"st": 6,
+"sv": 1,
+"bal": [
+2
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L9008-Luisenstr-Nr20-12-Sternstr-2022-gje.jpg"
+},
+{
+"id": 264956751,
+"a": "Luisenstraße 30",
+"col": "#a9cf8c",
+"roof": "#7a4a38",
+"rt": "ziegel",
+"st": 6,
+"sv": 0,
+"bal": [
+1,
+2
+],
+"awn": "#3f8a78",
+"shop": null,
+"why": "Baden-Baden-L9014-Luisenstr-Nr30-26-Wilhelmstr-2020-gje.jpg"
+},
+{
+"id": 264956749,
+"a": "Luisenstraße 28",
+"col": "#c9ae82",
+"roof": null,
+"rt": null,
+"st": 1,
+"sv": 5,
+"bal": [
+1,
+2
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L9014-Luisenstr-Nr30-26-Wilhelmstr-2020-gje.jpg"
+},
+{
+"id": 264956747,
+"a": "Luisenstraße 26",
+"col": "#d2cbc3",
+"roof": "#5a4440",
+"rt": "ziegel",
+"st": 1,
+"sv": 1,
+"bal": [
+2
+],
+"awn": "#a03038",
+"shop": null,
+"why": "Baden-Baden-L9014-Luisenstr-Nr30-26-Wilhelmstr-2020-gje.jpg"
+},
+{
+"id": 264956752,
+"a": "Lange Straße 31",
+"col": "#e3bfa4",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": "Läderach",
+"why": "Baden-Baden-L1002-Lange_Str-Nr31_33-2022-gje.jpg"
+},
+{
+"id": 264956754,
+"a": "Lange Straße 33",
+"col": "#dfc27c",
+"roof": null,
+"rt": null,
+"st": 6,
+"sv": 2,
+"bal": [
+2,
+3
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L1002-Lange_Str-Nr31_33-2022-gje.jpg"
+},
+{
+"id": 264686175,
+"a": "Gernsbacher Straße 1",
+"col": "#d8d3c8",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 0,
+"bal": [
+2
+],
+"awn": null,
+"shop": "tredy",
+"why": "Baden-Baden-G2002-Gernsbacher_Str-2022-gje.jpg"
+},
+{
+"id": 264686165,
+"a": "Gernsbacher Straße 3",
+"col": "#e2dccb",
+"roof": "#7a4a38",
+"rt": "ziegel",
+"st": 6,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": "Döner Kebabi",
+"why": "Baden-Baden-G2002-Gernsbacher_Str-2022-gje.jpg"
+},
+{
+"id": 264219412,
+"a": "Gernsbacher Straße 2",
+"col": "#c4b59c",
+"roof": null,
+"rt": null,
+"st": 6,
+"sv": 5,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden_Baden_-_Gernsbacher_Straße_-_View_NorthEast.jpg"
+},
+{
+"id": 264219416,
+"a": "Gernsbacher Straße 4",
+"col": "#a9837a",
+"roof": "#7a4a38",
+"rt": "ziegel",
+"st": 6,
+"sv": 5,
+"bal": [
+1,
+2,
+3
+],
+"awn": "#2a56a0",
+"shop": "Villeroy & Boch",
+"why": "Baden_Baden_-_Gernsbacher_Straße_-_View_NorthEast.jpg"
+},
+{
+"id": 264686174,
+"a": "Lange Straße 4",
+"col": "#dd8a45",
+"roof": null,
+"rt": null,
+"st": 6,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden_Baden_-_Lange_Straße_-_View_WNW.jpg"
+},
+{
+"id": 301266883,
+"a": "Lange Straße 55",
+"col": "#e3c49c",
+"roof": "#7a4a38",
+"rt": "ziegel",
+"st": 1,
+"sv": 1,
+"bal": [
+1,
+2
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L1012-Lange_Str-Nr55-61-2022-gje.jpg"
+},
+{
+"id": 301266885,
+"a": "Lange Straße 57",
+"col": "#cfc8b4",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 1,
+"sv": 1,
+"bal": [
+1
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L1012-Lange_Str-Nr55-61-2022-gje.jpg"
+},
+{
+"id": 301266887,
+"a": "Lange Straße 59",
+"col": "#d9ddd4",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 1,
+"bal": [
+1
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L1012-Lange_Str-Nr55-61-2022-gje.jpg"
+},
+{
+"id": 301266864,
+"a": "Lange Straße 49",
+"col": "#cdb48c",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 5,
+"bal": [
+1
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L1010-Lange_Str-Nr49-53-2022-gje.jpg"
+},
+{
+"id": 301266879,
+"a": "Lange Straße 51",
+"col": "#e8e6e4",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 1,
+"bal": [
+2
+],
+"awn": null,
+"shop": "RABOLT",
+"why": "Baden-Baden-L1010-Lange_Str-Nr49-53-2022-gje.jpg"
+},
+{
+"id": 301266881,
+"a": "Lange Straße 53",
+"col": "#d9cb92",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 1,
+"sv": 2,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L1010-Lange_Str-Nr49-53-2022-gje.jpg"
+},
+{
+"id": 301266914,
+"a": "Lange Straße 71",
+"col": "#9a8a72",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 1,
+"sv": 5,
+"bal": [
+1
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L1020-Lange_Str-Nr71-75-2022-gje.jpg"
+},
+{
+"id": 301266916,
+"a": "Lange Straße 73",
+"col": "#e3b3c4",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 5,
+"bal": [
+1,
+2
+],
+"awn": "#b3202a",
+"shop": null,
+"why": "Baden-Baden-L1020-Lange_Str-Nr71-75-2022-gje.jpg"
+},
+{
+"id": 301266745,
+"a": "Lange Straße 75",
+"col": "#ead58c",
+"roof": "#7a4a38",
+"rt": "ziegel",
+"st": 1,
+"sv": 5,
+"bal": [
+1
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-L1020-Lange_Str-Nr71-75-2022-gje.jpg"
+},
+{
+"id": 297186036,
+"a": "Lange Straße 68",
+"col": "#e6e8ec",
+"roof": "#7a4a38",
+"rt": "ziegel",
+"st": 6,
+"sv": 0,
+"bal": [
+1,
+2
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-Lange_Strasse_70_68-2020-gje.jpg"
+},
+{
+"id": 297186045,
+"a": "",
+"col": "#e9eaec",
+"roof": "#7a4a38",
+"rt": "ziegel",
+"st": 0,
+"sv": 0,
+"bal": [
+1,
+2,
+3
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-Lange_Strasse_70_68-2020-gje.jpg"
+}
+]

@@ -1,0 +1,513 @@
+[
+{
+"id": 89313851,
+"a": "Goetheplatz 1",
+"col": "#cdb791",
+"roof": "#5a5a5c",
+"rt": "schiefer",
+"st": 1,
+"sv": 6,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Theater Baden-Baden 2022-09-07.jpg"
+},
+{
+"id": 264955458,
+"a": "Marktplatz 8",
+"col": "#e3c88c",
+"roof": "#4a3a33",
+"rt": "schiefer",
+"st": 6,
+"sv": 2,
+"bal": [
+1,
+2
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-M4002-Marktplatz-Nr8-10-2022-gje.jpg"
+},
+{
+"id": 264955460,
+"a": "Marktplatz 9",
+"col": "#ecdcb4",
+"roof": "#4a3630",
+"rt": "schiefer",
+"st": 1,
+"sv": 0,
+"bal": [
+1
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-M4002-Marktplatz-Nr8-10-2022-gje.jpg"
+},
+{
+"id": 264955435,
+"a": "Marktplatz 10",
+"col": "#ecd6a8",
+"roof": "#8a4f3e",
+"rt": "ziegel",
+"st": 6,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": "M10",
+"why": "Baden-Baden-M4002-Marktplatz-Nr8-10-2022-gje.jpg"
+},
+{
+"id": 264675124,
+"a": "Marktplatz 14",
+"col": "#ecd08a",
+"roof": "#6e4a3a",
+"rt": "ziegel",
+"st": 1,
+"sv": 2,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-M4006-Marktplatz-Nr14-18-2022-gje.jpg"
+},
+{
+"id": 264675133,
+"a": "Marktplatz 15",
+"col": "#e2b75f",
+"roof": "#7a4836",
+"rt": "ziegel",
+"st": 1,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-M4006-Marktplatz-Nr14-18-2022-gje.jpg"
+},
+{
+"id": 264675134,
+"a": "Marktplatz 16",
+"col": "#e2b75f",
+"roof": "#7a4836",
+"rt": "ziegel",
+"st": 1,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-M4006-Marktplatz-Nr14-18-2022-gje.jpg"
+},
+{
+"id": 264675122,
+"a": "Marktplatz 17",
+"col": "#e2b75f",
+"roof": "#7a4836",
+"rt": "ziegel",
+"st": 1,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-M4006-Marktplatz-Nr14-18-2022-gje.jpg"
+},
+{
+"id": 264675132,
+"a": "Marktplatz 18",
+"col": "#e2b75f",
+"roof": "#7a4836",
+"rt": "ziegel",
+"st": 1,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-M4006-Marktplatz-Nr14-18-2022-gje.jpg"
+},
+{
+"id": 835082879,
+"a": "Marktplatz 7",
+"col": "#d9b48c",
+"roof": "#55504d",
+"rt": "schiefer",
+"st": 6,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-M4204-Marktplatz-Nr7-2022-gje.jpg"
+},
+{
+"id": 114805403,
+"a": "Römerplatz 1",
+"col": "#c7beb2",
+"roof": null,
+"rt": null,
+"st": 1,
+"sv": 6,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-Friedrichsbad-62-2021-gje.jpg"
+},
+{
+"id": 264671373,
+"a": "Römerplatz 9",
+"col": "#ebecee",
+"roof": "#4c4d52",
+"rt": "schiefer",
+"st": 1,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-Roemerplatz-12-Friedrichsbad-Kloster vom Heiligen Grab-2022-gje.jpg"
+},
+{
+"id": 95366754,
+"a": "Rathaus",
+"col": "#dccbbd",
+"roof": "#4a4846",
+"rt": "schiefer",
+"st": 1,
+"sv": 3,
+"bal": [
+2,
+3
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-Jesuitenplatz-24-Rathaus-2021-gje.jpg"
+},
+{
+"id": 264220162,
+"a": "Gernsbacher Straße 9",
+"col": "#efe6cc",
+"roof": "#7a4a3e",
+"rt": "ziegel",
+"st": 6,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": "Löwenbräu",
+"why": "Baden-Baden-Jesuitenplatz-34-Loewenbraeu-2021-gje.jpg"
+},
+{
+"id": 264674727,
+"a": "Steinstraße 5",
+"col": "#d98f5e",
+"roof": "#5e4334",
+"rt": "ziegel",
+"st": 6,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-S6706-Steinstr-Nr1-5-2022-gje.jpg"
+},
+{
+"id": 264674729,
+"a": "Steinstraße 3",
+"col": "#e0bfb0",
+"roof": "#7d4a38",
+"rt": "ziegel",
+"st": 1,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-S6706-Steinstr-Nr1-5-2022-gje.jpg"
+},
+{
+"id": 264674731,
+"a": "Steinstraße 7",
+"col": "#ead9ae",
+"roof": "#3f3a38",
+"rt": "schiefer",
+"st": 6,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": "Rathausglöckel",
+"why": "Baden-Baden-S6710-Steinstr-Nr5-9-2022-gje.jpg"
+},
+{
+"id": 264674728,
+"a": "Steinstraße 9",
+"col": "#93a8c6",
+"roof": "#3a302c",
+"rt": "ziegel",
+"st": 1,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-S6710-Steinstr-Nr5-9-2022-gje.jpg"
+},
+{
+"id": 264675138,
+"a": "Steinstraße 8",
+"col": "#cf4a35",
+"roof": null,
+"rt": null,
+"st": 0,
+"sv": 0,
+"bal": [
+1,
+2,
+3
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-S6908-Steinstr-Nr8-2022-gje.jpg"
+},
+{
+"id": 264219400,
+"a": "Gernsbacher Straße 12",
+"col": "#2f4f3c",
+"roof": "#3c3b3e",
+"rt": "schiefer",
+"st": 6,
+"sv": 0,
+"bal": [],
+"awn": "#b3202a",
+"shop": "Laterne",
+"why": "Baden-Baden-GernsbacherStr-10-12.jpg"
+},
+{
+"id": 264219410,
+"a": "Gernsbacher Straße 14",
+"col": "#e3cd8a",
+"roof": "#45444a",
+"rt": "schiefer",
+"st": 6,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": "Ristorante Pizzeria Roma",
+"why": "Baden-Baden-GernsbacherStr-10-12.jpg"
+},
+{
+"id": 264646064,
+"a": "Gernsbacher Straße 28",
+"col": "#ece0cd",
+"roof": "#3a3230",
+"rt": "schiefer",
+"st": 6,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": "Bernstein Zimmer",
+"why": "Baden-Baden-G2312-Gernsbacher Str-Nr28-2022-gje.jpg"
+},
+{
+"id": 1571393290,
+"a": "Gernsbacher Straße 30",
+"col": "#e08e6c",
+"roof": "#3a3a38",
+"rt": "schiefer",
+"st": 6,
+"sv": 0,
+"bal": [
+1,
+2,
+3
+],
+"awn": null,
+"shop": "Scheyder",
+"why": "Baden-Baden-G2322-Gernsbacher Str-Nr30-2022-gje.jpg"
+},
+{
+"id": 264013053,
+"a": "Stephanienstraße 4",
+"col": "#e6e0cc",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 1,
+"sv": 4,
+"bal": [
+1,
+2,
+3
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-S7002-Stephanienstr-Nr4 bis 2-2022-gje.jpg"
+},
+{
+"id": 264013068,
+"a": "Stephanienstraße 2",
+"col": "#e4dece",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 6,
+"sv": 3,
+"bal": [
+1,
+2,
+3
+],
+"awn": null,
+"shop": "Home of Beauty",
+"why": "Baden-Baden-S7002-Stephanienstr-Nr4 bis 2-2022-gje.jpg"
+},
+{
+"id": 264014972,
+"a": "Stephanienstraße 15",
+"col": "#ecc88e",
+"roof": "#55534f",
+"rt": "schiefer",
+"st": 1,
+"sv": 2,
+"bal": [
+1
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-S7006-Stephanienstr-Nr15-Palais Fuerstenberg-2022-gje.jpg"
+},
+{
+"id": 264005747,
+"a": "Stephanienstraße 16",
+"col": "#f0dda0",
+"roof": "#4e4a48",
+"rt": "schiefer",
+"st": 1,
+"sv": 6,
+"bal": [],
+"awn": null,
+"shop": "Clara Schumann Musikschule",
+"why": "Baden-Baden-S7008-Stephanienstr-Nr17-18-16-14-2022-gje.jpg"
+},
+{
+"id": 264005731,
+"a": "Stephanienstraße 18",
+"col": "#d9c3a2",
+"roof": "#5a4038",
+"rt": "ziegel",
+"st": 1,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-S7008-Stephanienstr-Nr17-18-16-14-2022-gje.jpg"
+},
+{
+"id": 263985295,
+"a": "Stephanienstraße 27",
+"col": "#d8b886",
+"roof": "#6a4636",
+"rt": "ziegel",
+"st": 6,
+"sv": 2,
+"bal": [
+1,
+2,
+3
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-S7016-Stephanienstr-Nr27-27a-2022-gje.jpg"
+},
+{
+"id": 263985296,
+"a": "Stephanienstraße 27a",
+"col": "#b56a50",
+"roof": "#6a4636",
+"rt": "ziegel",
+"st": 1,
+"sv": 6,
+"bal": [
+1,
+2
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-S7016-Stephanienstr-Nr27-27a-2022-gje.jpg"
+},
+{
+"id": 263930131,
+"a": "Stephanienstraße 51",
+"col": "#6f97cf",
+"roof": null,
+"rt": null,
+"st": 1,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-S7024-Stephanienstr-Nr51-2020-gje.jpg"
+},
+{
+"id": 263899044,
+"a": "Stephanienstraße 52",
+"col": "#f0cf9a",
+"roof": "#4a4a4c",
+"rt": "schiefer",
+"st": 1,
+"sv": 2,
+"bal": [
+1,
+2
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-S7044-Stephanienstr-Nr52-Ecke Du Russel-Str-2022-gje.jpg"
+},
+{
+"id": 263899043,
+"a": "Stephanienstraße 56",
+"col": "#f2d08e",
+"roof": "#6d747a",
+"rt": "schiefer",
+"st": 1,
+"sv": 5,
+"bal": [
+1,
+2
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-S7046-Stephanienstr-Nr56-2022-gje.jpg"
+},
+{
+"id": 264685330,
+"a": "Kaiserallee 2",
+"col": "#ece2c4",
+"roof": "#5a5c5e",
+"rt": "schiefer",
+"st": 1,
+"sv": 3,
+"bal": [
+1,
+2,
+3
+],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-Europaeischer Hof-aktuell-168-Kaiserallee-2025-gje.jpg"
+},
+{
+"id": 91896129,
+"a": "Römerplatz 13",
+"col": "#e4d6c8",
+"roof": "#6a4a3c",
+"rt": "ziegel",
+"st": 5,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-Caracalla-Therme-06-gje.jpg"
+},
+{
+"id": 91896124,
+"a": "Römerplatz 11",
+"col": "#e2e5e6",
+"roof": null,
+"rt": null,
+"st": 2,
+"sv": 0,
+"bal": [],
+"awn": null,
+"shop": null,
+"why": "Baden-Baden-Caracalla-Therme-06-gje.jpg"
+}
+]

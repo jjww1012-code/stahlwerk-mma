@@ -1,0 +1,184 @@
+# Quellen und Lizenzen
+
+- Gebäude, Gelände und Höhen in Baden-Baden: LGL Baden-Württemberg, www.lgl-bw.de, Datenlizenz Deutschland Namensnennung 2.0
+- Straßen, Wege, Haltestellen, Bänke und Gebäude in Paris: © OpenStreetMap-Mitwirkende, ODbL
+- Busfahrplan: Karlsruher Verkehrsverbund (KVV), GTFS-Daten
+- Fernes Gelände: Mapzen / AWS Terrain Tiles
+- Figuren: MakeHuman (CC0)
+- Bewegungen: CMU Graphics Lab Motion Capture Database
+- Engine: Godot Engine (MIT)
+
+## Fotovorlagen (Wikimedia Commons, nur angesehen, nicht im Spiel enthalten)
+
+- 01.jpg | Baden-Baden-Augustaplatz-35-Fontaene-2020-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 02.jpg | Baden-Baden-Augustaplatz-42-Fontaene-Haeuser-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 03.jpg | Baden-Baden-Evangelische Stadtkirche-Augustaplatz-12-Fontaene-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 04.jpg | Baden-Baden-Uhr-170-Augustaplatz-2020-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 05.jpg | Baden-Baden-Kongresshaus-10-2017-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 06.jpg | Baden-Baden-Kongresshaus-20-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 07.jpg | Baden-Baden-Kongresshaus-14-Rueckversicherer-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 08.jpg | Baden-Baden-Goldenes Kreuz-30-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 09.jpg | Baden-Baden-Goldenes Kreuz-12-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 10.jpg | Baden-Baden-Goldenes Kreuz-24-Lichtentaler Str 13-2020-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 11.jpg | Baden-Baden-Restaurant Stahlbad-06-2010-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 12.jpg | Baden-Baden-Palais Gagarin-05-2020-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 13.jpg | Baden-Baden-Augustaplatz-44-Haeuser-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 14.jpg | Baden-Baden-Augustaplatz-48-Haeuser-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 15.jpg | Baden-Baden-Augustaplatz-52-Haeuser-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 16.jpg | Baden-Baden-Augustaplatz-56-Haeuser-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 17.jpg | Baden-Baden-Augustaplatz-Panorama-01-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 18.jpg | Baden-Baden-Augustaplatz-Panorama-05-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 19.jpg | Baden-Baden-L6016-Lichtentaler Str-Nr17-23-2012-gje.jpg | Gerd Eichmann | CC BY 4.0
+- 20.jpg | Baden-Baden-L8004-Ludwig-Wilhelm-Platz-Nr3-11-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- 21.jpg | Baden-Baden-Augustaplatz-09-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 22.jpg | Baden-Baden-M6114-Merkurstr-Nr6-Ecke Feuerhausstr-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- 23.jpg | Baden-Baden-M6106-Merkurstr-Nr3-5-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- 24.jpg | Baden-Baden-M6118-Merkurstr-Nr7-Hotel Etol-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- 25.jpg | Baden-Baden-L6230-Lichtentaler Str-Nr15-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- 26.jpg | Baden-Baden-Buberlbrunnen-10-vor Stahlbad-2013-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 27.jpg | Baden-Baden-L8126-Ludwig-Wilhelm-Platz-Nr5-Lichtentaler Str-Nr28-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- 28.jpg | Baden-Baden-Augustaplatz-36-MLG-2020-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- 29.jpg | Baden-Baden-L6022-Lichtentaler Str-Nr46-40-2020-gje.jpg | Gerd Eichmann | CC BY 4.0
+- 30.jpg | Baden-Baden-L6804-Lichtentaler Str-Nr33-2012-gje.jpg | Gerd Eichmann | CC BY 4.0
+
+- Baden-Baden-Europaeischer Hof-aktuell-168-Kaiserallee-2025-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Friedrichsbad-62-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-G2312-Gernsbacher Str-Nr28-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-GernsbacherStr-10-12.jpg | SchiDD | CC BY-SA 4.0
+- Baden-Baden-Jesuitenplatz-24-Rathaus-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Jesuitenplatz-34-Loewenbraeu-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Kurhauskolonnaden-12-2010-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Kurhauskolonnaden-30-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-M4002-Marktplatz-Nr8-10-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-M4006-Marktplatz-Nr14-18-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Roemerplatz-12-Friedrichsbad-Kloster vom Heiligen Grab-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-S6706-Steinstr-Nr1-5-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-S6710-Steinstr-Nr5-9-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-S7002-Stephanienstr-Nr4 bis 2-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-S7006-Stephanienstr-Nr15-Palais Fuerstenberg-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-S7008-Stephanienstr-Nr17-18-16-14-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-S7016-Stephanienstr-Nr27-27a-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Stiftskirche-01a-Marktplatz-vom Alten Dampfbad-2017-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden - Kurhaus.jpg | Franzfoto | CC BY-SA 3.0
+- Baden-Baden - Kurhaus - HDR - 2015-02-14 - 0438-45.jpg | Sven Teschke | CC BY-SA 3.0 de
+- Kurkolonnade - Baden - Baden - panoramio.jpg | Baden de | CC BY 3.0
+- Theater Baden-Baden 2022-09-07.jpg | Z thomas | CC BY-SA 4.0
+- Baden-Baden-Caracalla-Therme-06-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-G2322-Gernsbacher Str-Nr30-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-M4204-Marktplatz-Nr7-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-S6908-Steinstr-Nr8-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-S7024-Stephanienstr-Nr51-2020-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-S7044-Stephanienstr-Nr52-Ecke Du Russel-Str-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-S7046-Stephanienstr-Nr56-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden 10-2015 img38 Spa house.jpg | A.Savin | CC BY-SA 3.0
+
+- Baden-Baden-Brunnen auf dem Leopoldsplatz-02-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Brunnen auf dem Leopoldsplatz-06-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Brunnen auf dem Leopoldsplatz-10-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Brunnen auf dem Leopoldsplatz-14-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Haus Victoria-12-Sophienstr-Nr3-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-L9002-Luisenstr-ab Nr1-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-L9004-Luisenstr-Nr1A-Inselstr-Nr1-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-L9006-Luisenstr-ab Nr6-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-L9008-Luisenstr-Nr20-12-Sternstr-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Leopoldsplatz-50-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Leopoldsplatz-56-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-S5006-Sophienstr-Nr6-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden, das nördliche Ende der Lichtentaler Straße.JPG | Dguendel | CC BY 4.0
+- Baden-Baden-G2002-Gernsbacher Str-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-L6024-Lichtentaler Str-Sophienstr-Leopoldsplatz--2021-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-L6032-Lichtentaler Str-Nr9-Baustelle-2026-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden Baden - Gernsbacher Straße - View NNE.jpg | Txllxt TxllxT | CC BY-SA 4.0
+- Baden Baden - Gernsbacher Straße - View NorthEast.jpg | Txllxt TxllxT | CC BY-SA 4.0
+- Baden Baden - Lange Straße - View NNW.jpg | Txllxt TxllxT | CC BY-SA 4.0
+- Baden Baden - Lange Straße - View NNW II.jpg | Txllxt TxllxT | CC BY-SA 4.0
+- Baden Baden - Lange Straße - View SE II.jpg | Txllxt TxllxT | CC BY-SA 4.0
+- Baden Baden - Lange Straße - View WNW.jpg | Txllxt TxllxT | CC BY-SA 4.0
+- Baden Baden - Sophienstraße - View NE.jpg | Txllxt TxllxT | CC BY-SA 4.0
+- Baden Baden - Sophienstraße - View SW.jpg | Txllxt TxllxT | CC BY-SA 4.0
+- Baden-Baden-L1002-Lange Str-Nr31+33-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-L1010-Lange Str-Nr49-53-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-L1012-Lange Str-Nr55-61-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-L1020-Lange Str-Nr71-75-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-L9014-Luisenstr-Nr30-26-Wilhelmstr-2020-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Lange Strasse 70+68-2020-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+
+## Fotovorlagen Lichtental, Merkur-Bergbahn, Weststadt und Flughafen (nicht im Spiel enthalten)
+- Baden-Baden-Kloster Lichtental-11-vom Schafberg-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Kloster Lichtental-17-Portal-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Kloster Lichtental-20-aussen-2020-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Kloster Lichtental-70-Schulgebaeude-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Kloster Lichtental-Abteigebaeude-04-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Kloster Lichtental-Brunnen-02-2025-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Kloster Lichtental-Fuerstenkapelle-08-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Kloster Lichtental-Klosterkirche-02-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Kloster Lichtental-Klosterkirche-08-Abteigebaeude-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Kloster Lichtental-Wirtschaftsgebaeude-02-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Kloster Lichtental-vom Schafberg-18-2025-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Brahmshaus (2) Maximilianstraße 85 Baden-Baden 6G2A9543 2026-09-19 yj.jpg | Fyrtaarn | CC BY-SA 4.0
+- Baden-Baden-Brahmshaus-16-Maximilianstr 85-2017-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Lichtental-40-Brahmsplatz-2008-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Lichtental-Hauptstr-Nr64-02-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Lichtental-Hauptstr-Nr70-06-Nr68-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Lichtental Bonifatiuskirche 01 Turmfassade-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Lichtental Bonifatiuskirche 02 von Sueden-gje.jpg | Gerd Eichmann | CC BY-SA 3.0
+- Baden-Baden Lutherkirche 05-2020-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Goldener Löwe Hauptstraße 89 91 Baden-Baden 6G2A9526 2026-09-19 yj.jpg | Fyrtaarn | CC BY-SA 4.0
+- Lichtental-Brahmsplatz-Uhr-02-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Lichtental-Rat- und Schulhaus-02-2021-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Kloster Lichtental-80-Alte Muehle-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-OosB101-Klosterplatz-12-2020-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Brahmshaus (1) Maximilianstraße 85 Baden-Baden 6G2A9541 2026-09-19 yj.jpg | Fyrtaarn | CC BY-SA 4.0
+- Baden-Baden-Merkurbergbahn-01-Talstation-2021-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Merkurbergbahn-03-Talstation-2021-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Merkurbergbahn-04-Talstation-2010-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Talstation Merkurbergbahn Neuanstrich.jpg | Arklaka | CC BY-SA 4.0
+- Merkurbergbahn-Fahrstrecke-BlickVonDerTalstation-DEU, Baden-Baden.jpg | Mach240390 | CC BY 4.0
+- Baden-Baden 10-2015 img11 Bahnhof Merkurwald.jpg | A.Savin | CC BY-SA 3.0
+- Baden-Baden-Merkurbergbahn-26-Aufstieg-Mittelstation-2010-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Merkurbergbahn-34-Abstieg-Mittelstation-2010-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Merkurbergbahn-62-Gleis-2014-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Merkurbergbahn-64-Tunnel-2014-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Merkurbergbahn-66-Gleis-Bergstation-2014-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Merkurbergbahn-74-Wartung-2021-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Merkurbergbahn-75-2025-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Merkurbergbahn-76-2025-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Merkurbergbahn-77-2025-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Merkurbergbahn-78-2025-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Merkurbergbahn-50-Bergstation-2025-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Merkurbergbahn-50-Bergstation-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Merkurbergbahn-46-Bergstation-2010-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden 10-2015 img09 Merkur Bergstation.jpg | A.Savin | CC BY-SA 3.0
+- Bergstation Merkur.JPG | Fotografiert von Martin Dürrschnabel | CC BY-SA 2.5
+- Merkurbergbahn Bergstation (fcm).jpg | Photograph:  Frank C. Müller, Baden-Baden | CC BY-SA 4.0
+- Merkur Restaurant - panoramio (1).jpg | Baden de | CC BY 3.0
+- Panorama - RESTAURANT - MERKUR - Baden - Baden - panoramio.jpg | Baden de | CC BY 3.0
+- Baden-Baden-Merkurbergbahn-40-Auffahrt-2010-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Bahnhof Oos-04-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Bahnhof Baden-Baden, Empfangsbebäude (2024).jpg | JoachimKohler-HB | CC BY-SA 4.0
+- Bahnhof (Gleisseite) Baden-Baden (2022).jpg | JoachimKohler-HB | CC BY-SA 4.0
+- Bahnsteig 2 & 3 in Baden-Baden (2024).jpg | JoachimKohler-HB | CC BY-SA 4.0
+- Busstation am Bahnhof Baden-Baden (2024).jpg | JoachimKohler-HB | CC BY-SA 4.0
+- Baden-Baden-Bahnhof Oos-08-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- FKB Ansicht 2018.jpg | Doktorpixel14 | CC BY-SA 4.0
+- Karlsruhe Baden Baden Airport (1).jpg | MOs810 | CC BY 4.0
+- Baden-Baden Bernharduskirche 01 Westseite-gje.jpg | Gerd Eichmann | CC BY-SA 3.0
+- Baden-Baden-Bernharduskirche-08-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Oos-St Dionysius-06-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Oos-St Dionysius-08-vom Friedhof-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Dreieichenkapelle-07-Sued-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Friedenskirche-04-2022-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Autobahnkirche-BB SE.jpg | Michael Kauffmann | CC BY 3.0
+- Flughafen Karlsruhe-Baden-Baden - Kontrollturm 2016-02-28 18-00-01.JPG | Photographs by Radosław Drożdżewski (User:Zwiadowca21) | CC BY-SA 4.0
+- Baden airpark 3 by shadowcat45.jpg | Shadowcat45 | CC BY-SA 3.0
+- Baden-Baden-Bernharduskirche-12-von Laubstr-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Edsb vorfeld.jpg | Bat527 | Public domain
+- Panoramax 3d03433d-2ec8-439b-97f9-0be300cf0c82 | Karthoo | CC-BY-SA-4.0
+- Panoramax b552cc41-8d0d-413a-8270-36c7f253575a | Karthoo | CC-BY-SA-4.0
+- Baden-Baden-R4002-Rheinstr-Nr35-23-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-R4006-Rheinstr-Nr9-13-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-R4202-Rheinstr-Nr159-2021-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Oos-102-Ooser Hauptstr-Nr2-2022-gje.jpg | Gerd Eichmann | CC BY 4.0
+
+## Straßenfotos von Panoramax (panoramax.openstreetmap.fr), Vorlage für die Häuser, nicht im Spiel enthalten
+Urheber: Karthoo, Kajak, 5R-MFT (teils über MapComplete) | CC BY-SA 4.0

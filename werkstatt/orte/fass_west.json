@@ -1,0 +1,82 @@
+[
+ {
+  "id": 301266742,
+  "a": "Rheinstraße 9",
+  "col": "#b9b5b8",
+  "roof": "#4a4644",
+  "rt": "schiefer",
+  "st": 6,
+  "sv": 0,
+  "bal": [],
+  "awn": null,
+  "shop": "Bernhardus-Apotheke",
+  "why": "rh9.jpg"
+ },
+ {
+  "id": 301554403,
+  "a": "Rheinstraße 11",
+  "col": "#ccd6ea",
+  "roof": "#3a3a3c",
+  "rt": "ziegel",
+  "st": 6,
+  "sv": 0,
+  "bal": [],
+  "awn": null,
+  "shop": "Hair & Style by Roma",
+  "why": "rh9.jpg"
+ },
+ {
+  "id": 301554406,
+  "a": "Rheinstraße 13",
+  "col": "#ecd9a2",
+  "roof": "#6b4a3a",
+  "rt": "ziegel",
+  "st": 6,
+  "sv": 2,
+  "bal": [],
+  "awn": null,
+  "shop": "Inneneinrichtung Schlüter",
+  "why": "rh9.jpg"
+ },
+ {
+  "id": 301554419,
+  "a": "Rheinstraße 23",
+  "col": "#ecc9a0",
+  "roof": "#38383a",
+  "rt": "ziegel",
+  "st": 6,
+  "sv": 0,
+  "bal": [],
+  "awn": null,
+  "shop": null,
+  "why": "rh35.jpg"
+ },
+ {
+  "id": 291424904,
+  "a": "Rheinstraße 159",
+  "col": "#a3c19a",
+  "roof": "#4b423c",
+  "rt": "ziegel",
+  "st": 1,
+  "sv": 0,
+  "bal": [
+   1
+  ],
+  "awn": null,
+  "shop": null,
+  "why": "rh159.jpg"
+ },
+ {
+  "id": 602380171,
+  "a": "Ooser Hauptstraße 2",
+  "col": "#4260b0",
+  "roof": null,
+  "rt": null,
+  "st": 0,
+  "sv": 0,
+  "bal": [],
+  "awn": null,
+  "shop": "Hundesalon",
+  "why": "oo2.jpg"
+ }
+]
