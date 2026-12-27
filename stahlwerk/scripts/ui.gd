@@ -164,7 +164,7 @@ func phone(t: String) -> void:
 			l.append(["Polizei ausschalten", on.call(G.cfg.nopol), func(): G.cfg.nopol = not G.cfg.nopol; G.save_cfg(); G.main.police.stars = 0; phone("Cheats")])
 			for q in [["Sportwagen spawnen", "car"], ["Sportwagen Carbon spawnen", "car2"], ["Motorrad spawnen", "bike"], ["Roller spawnen", "scooter"], ["Limousine spawnen", "sedan"], ["Kompaktwagen spawnen", "hatch"], ["Transporter spawnen", "van"]]: l.append([q[0], "", func(): close(); G.main.theft.give(q[1])])
 			for q in [["Flugzeug fliegen", "plane"], ["Hubschrauber fliegen", "heli"], ["Kamikaze-Drohne starten", "drone"]]: l.append([q[0], "", func(): close(); Luft.go(q[1])])
-			l.append(["Gleitschirm hier starten", "", func(): close(); Luft.schirm()])
+			l.append(["Fallschirmsprung hier", "", func(): close(); Luft.schirm()])
 			l.append(["Zeitlupe (Taste Z)", on.call(G.main.zeitlupe), func(): G.main.zeit(); phone("Cheats")])
 			l.append(["Alle Waffen", "", _alle_waffen])
 			l.append(["10.000 € aufs Konto", "", func(): G.earn(10000, "Cheat"); phone("Cheats")])

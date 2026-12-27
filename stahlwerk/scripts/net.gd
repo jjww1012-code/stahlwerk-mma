@@ -20,6 +20,11 @@ var asked := 0
 var ded := false
 var srv := false      # wir haengen an so einem Server
 var uhr := 12.0
+var live := Live.new()
+var versatz := 0.0     # Unterschied zur Uhr des Hosts
+## gemeinsame Uhr: Busse, Bergbahn und Aufwinde haengen nur daran
+func zeit() -> float: return Time.get_unix_time_from_system() + versatz
+func _init() -> void: live.N = self; live.name = "live"; add_child(live)
 var tag := 1
 func start_server() -> void:
 	var o := {}
@@ -54,7 +59,7 @@ func _server(dt: float) -> void:
 	uhr += dt / 60.0 * (.36 if uhr > 6.0 and uhr < 21.0 else .9)
 	if uhr >= 24.0: uhr -= 24.0; tag += 1
 	_h -= dt
-	if _h <= 0 and peers.size(): _h = 4.0; _hour.rpc(uhr, tag)
+	if _h <= 0 and peers.size(): _h = 1.0; _hour.rpc(uhr, tag, zeit())
 func setup(m: Node) -> void:
 	main = m; process_mode = Node.PROCESS_MODE_ALWAYS
 	var M := multiplayer as SceneMultiplayer; M.auth_callback = _auth; M.auth_timeout = 8.0; M.peer_authenticating.connect(_authing)
@@ -116,10 +121,8 @@ func _process(dt: float) -> void:
 	for id in peers: _show(id, dt)
 	_t -= dt; _h -= dt
 	if _t > 0 or peers.is_empty() or not G.playing or not is_instance_valid(G.player): return
-	_t = .066; var P := G.player; var F = main.fight_n; var md = "fight" if F and is_instance_valid(F) else P.mode; var d := {}; var p := P.global_position; var y := P.rotation.y; var v = P.spd; var kd := ""; var c := Color.WHITE
-	if md == "veh" and P.veh: var V: Vehicle = P.veh; p = V.global_position; y = V.yaw; kd = V.kind; c = V.col; d = {"p": p, "y": y, "v": V.v, "s": V.steer, "w": V.whl, "x": V.global_basis.get_euler().x}
-	_pos.rpc(G.world.region, md, p, y, v, kd, c, d)
-	if host and _h <= 0: _h = 4.0; _hour.rpc(float(G.S.hour), int(G.S.day))
+	_t = .05; var a := live.figur(); _pos.rpc(G.world.region, a[0], a[1], a[2], a[3], a[4], a[5], a[6])
+	if host and _h <= 0: _h = 1.0; _hour.rpc(G.hr(), int(G.S.day), zeit())
 func _card() -> Dictionary:
 	if ded: return {"name": "Server", "srv": true}
 	if not G.playing: return {"name": "im Hauptmenü"}
@@ -131,6 +134,7 @@ func _out(id: int, quiet := false) -> void:
 	var q: Dictionary = peers[id]; _drop(q); peers.erase(id); if not quiet: G.toast.emit("%s ist raus" % q.name)
 	if foe == id: foe = 0; var F = main.fight_n; if F and is_instance_valid(F) and F.net: F.rx = true; F.finish(F.me, "Aufgabe (Verbindung weg)"); F.rx = false
 func _drop(q: Dictionary) -> void:
+	live.raeume(q)
 	for k in ["av", "veh"]: if q.get(k) and is_instance_valid(q[k]): q[k].queue_free()
 	q.av = null; q.veh = null
 @rpc("any_peer", "call_remote", "reliable")
@@ -146,24 +150,26 @@ func _pos(reg: String, md: String, p: Vector3, y: float, v: float, kd: String, c
 	var id := multiplayer.get_remote_sender_id(); if not peers.has(id): return
 	var q: Dictionary = peers[id]; q.reg = reg; q.mode = md; q.p = p; q.y = y; q.v = v; q.k = kd; q.col = c; q.d = d
 @rpc("authority", "call_remote", "unreliable")
-func _hour(h: float, d: int) -> void: if G.playing: G.S.hour = h; G.S.day = maxi(int(G.S.day), d)
+func _hour(h: float, d: int, z: float) -> void:
+	var a := z - Time.get_unix_time_from_system(); versatz = a if absf(a - versatz) > .5 else lerpf(versatz, a, .1)
+	if G.playing: G.S.hour = h; G.S.day = maxi(int(G.S.day), d)
+@rpc("any_peer", "call_remote", "unreliable_ordered", 2)
+func _welt(reg: String, L: Array) -> void: if not ded: live.nimm(multiplayer.get_remote_sender_id(), reg, L)
+@rpc("any_peer", "call_remote", "reliable", 3)
+func _ev(k: String, a: Array) -> void: if not ded: live.hoere(multiplayer.get_remote_sender_id(), k, a)
 ## Mitspieler in der Stadt zeigen
 func _show(id: int, dt: float) -> void:
-	var q: Dictionary = peers[id]; if not G.playing or not is_instance_valid(G.player) or not q.has("look") or not q.has("p") or q.reg != G.world.region or q.mode not in ["walk", "veh"] or q.p.distance_to(G.player.global_position) > 600:
-		if q.av or q.veh: _drop(q)
+	var q: Dictionary = peers[id]; if not G.playing or not is_instance_valid(G.player) or not q.has("look") or not q.has("p") or q.reg != G.world.region or q.mode == "" or q.p.distance_to(G.player.global_position) > (4000 if q.mode == "para" else 700):
+		if q.av or q.veh or q.get("fl"): _drop(q)
 		return
 	if q.mode == "veh" and Vehicle.SP.has(q.k):
-		if q.av: q.av.queue_free(); q.av = null
+		live.raeume(q)
 		if q.veh and is_instance_valid(q.veh) and q.veh.kind != q.k: q.veh.queue_free(); q.veh = null
 		if not q.veh or not is_instance_valid(q.veh): q.veh = Vehicle.make(q.k, q.col, q.p, q.y); q.veh.netp = q.d; q.veh.tmp = true; main.add_child(q.veh); q.veh.rider(q.look); _tag(q.veh, q.name, 2.1)
 		if q.d.has("p") and q.d.has("v"): q.veh.netp = q.d
 		return
 	if q.veh: q.veh.queue_free(); q.veh = null
-	if not q.av or not is_instance_valid(q.av):
-		var a: Dictionary = q.look.duplicate(true); if a.get("outfit", "fight") == "fight": a.outfit = "male_casualsuit03" if a.get("sex", 0.0) < .5 else "female_casualsuit01"
-		var n := Node3D.new(); main.add_child(n); n.global_position = q.p; var h := Human.new(); h.name = "h"; n.add_child(h); h.setup(a, {"expr": false}); _tag(n, q.name, 2.15); q.av = n
-	var n: Node3D = q.av; if n.global_position.distance_to(q.p) > 8: n.global_position = q.p
-	n.global_position = n.global_position.lerp(q.p, minf(1, dt * 11)); n.rotation.y = lerp_angle(n.rotation.y, q.y, minf(1, dt * 11)); n.get_node("h").loco(q.v)
+	live.zeig(q, dt)
 func _tag(n: Node3D, t: String, y: float) -> void:
 	var l := Label3D.new(); l.text = t; l.font = Kit.font(700); l.font_size = 64; l.pixel_size = .0032; l.position.y = y; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.outline_size = 14; l.visibility_range_end = 90; n.add_child(l)
 # ---- Kampf gegen Mitspieler
@@ -201,7 +207,7 @@ func _take(k: String, a: Array) -> void:
 	elif k == "ready": early = true
 var early := false
 # ---- Raum im Internet: der Host bittet seinen Router um eine Freigabe, der Raum-Code enthaelt die Adresse und ein Kennwort
-const VER := "18"
+const VER := "19"
 var code := ""        # Raum-Code, wenn der Weg offen ist
 var stat := ""        # Stand fuer das Menue
 var online := false

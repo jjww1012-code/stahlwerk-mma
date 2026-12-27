@@ -24,6 +24,7 @@ var up_t := 0.0         # Faeuste bleiben kurz oben
 var model: Node3D
 var mz := Vector3.ZERO  # Muendung im Waffenraum
 var gripL := Vector3.ZERO
+var von := 0            # Mitspieler, der gerade trifft (0: man selbst)
 var V := {}             # Opfer: instance_id -> Zustand
 var holes: Array = []
 var flash := OmniLight3D.new()
@@ -44,7 +45,7 @@ func _ready() -> void:
 	if not G.S.has("waf"): G.S.waf = {}
 	if G.S.waf.has(G.S.get("wcur", "")): equip(G.S.wcur)
 func _on() -> bool:
-	var p := G.player; return G.playing and is_instance_valid(p) and p.mode == "walk" and not G.main.busy and not G.ui.modal and not out and (test or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
+	var p := G.player; return G.playing and is_instance_valid(p) and p.mode in ["walk", "veh", "mit"] and not G.main.busy and not G.ui.modal and not out and (test or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
 # ---------------------------------------------------------------- Besitz
 func own() -> Array: return ORDER.filter(func(k): return k == "faust" or G.S.waf.has(k))
 func give(k: String) -> void:
@@ -91,6 +92,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var o := own(); if o.size() < 2: return
 		equip(o[wrapi(o.find(cur) + (1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -1), 0, o.size())]); Sfx.play("ui", -10); G.ui.info(W[cur].n); get_tree().create_timer(1.2).timeout.connect(func(): G.ui.info("")); return
+	if G.player.mode != "walk" and not W[cur].has("mag"): return
 	if cur == "faust":
 		if e.is_action_pressed("hitL"): _box(["jab", "hookL"][side % 2] if up_t > 0 else "jab", "handL")
 		elif e.is_action_pressed("hitR"): _box(["cross", "hookR"][side % 2] if up_t > 0 else "cross", "handR")
@@ -99,7 +101,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			if G.S.get("sp", "") == "": G.toast.emit("Du kannst noch keinen Spezialschlag. Besieg einen deiner Leute in der Stadt.")
 			elif sp_cd <= 0 and not ich.has("sp") and G.player.puste > 15: sp_cd = 2.5; G.player.puste -= 15; hit_t = -1; cd = .8; up_t = 0; _sp_start(ich, G.player.hum, G.S.sp)
 	elif cur == "bat":
-		if e.is_action_pressed("hitL") and cd <= 0: swing = 0.0; swung = false; cd = W.bat.cd; Sfx.at("swish", G.player.cam.global_position, 0, .7)
+		if e.is_action_pressed("hitL") and cd <= 0: swing = 0.0; swung = false; cd = W.bat.cd; Net.live.ev("schlag", []); Sfx.at("swish", G.player.cam.global_position, 0, .7)
 	else:
 		if e.is_action_pressed("hitL"): _fire()
 		elif e.is_action_pressed("special"): _reload()
@@ -115,6 +117,7 @@ func people() -> Array:
 		for h in G.main.traffic.peds: if is_instance_valid(h): o.append(h)
 	var c: Vector3 = G.player.global_position
 	for n in get_tree().get_nodes_in_group("npc"): if n.global_position.distance_squared_to(c) < 14400 and n.is_visible_in_tree(): o.append(n.hum)
+	if Net.on: o.append_array(Net.live.leute(c))
 	return o
 ## naechste Koerperstelle an einer Linie: {h, z, p, d, b}
 func _pick(o: Vector3, f: Vector3, L: float, tol := 0.0) -> Dictionary:
@@ -128,33 +131,45 @@ func _pick(o: Vector3, f: Vector3, L: float, tol := 0.0) -> Dictionary:
 			var d = o.distance_to(x[0]) - q[3]; if d < bd: bd = d; best = {"h": h, "z": q[0], "p": x[1] - f * q[3] * .9, "d": d, "b": q[4]}
 	return best
 func _wall(o: Vector3, f: Vector3, L: float) -> Dictionary:
-	var r := PhysicsRayQueryParameters3D.create(o, o + f * L, 1 | 4 | 16); r.exclude = [G.player.get_rid()] + G.player.keller; return get_world_3d().direct_space_state.intersect_ray(r)
+	var r := PhysicsRayQueryParameters3D.create(o, o + f * L, 1 | 4 | 16); r.exclude = [G.player.get_rid()] + G.player.keller; var ew := _wagen(); if ew: r.exclude = r.exclude + [ew.get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(r)
 # ---------------------------------------------------------------- Schiessen
+## Fahrzeug, in dem man gerade sitzt
+func _wagen() -> Vehicle:
+	var p := G.player; if p.mode == "veh": return p.veh as Vehicle
+	return Net.live.wagen_von(Live.mit.id) if p.mode == "mit" and Live.mit.size() else null
+## Waffe aus dem Fahrzeug heraus: im Cockpit vor der Kamera, sonst am Seitenfenster
+func _fahrwaffe(p: Player, on: bool) -> void:
+	var V := _wagen(); model.visible = on and V != null and W[cur].has("mag"); if not model.visible: return
+	var B_: Basis = p.cam.global_basis; if p.mode == "mit" or V.fpv: model.global_transform = Transform3D(B_ * Basis(Vector3.RIGHT, kick * .13), p.cam.global_position + B_ * Vector3(.17 * (1.0 - aim), lerpf(-.20, -.09, aim), -.44 + kick * .05))
+	else: model.global_transform = Transform3D(B_, V.global_transform * (Vector3(.35, 1.15, .45) if V.S.bike else Vector3(1.02, 1.0, .35)))
 func _reload() -> void:
 	var a: Array = G.S.waf[cur]; if rl > 0 or a[0] >= W[cur].mag: return
 	if a[1] <= 0: G.toast.emit("Keine Munition mehr. Nachschub gibt es im Handy unter Waffen."); return
 	rl = W[cur].rl; Sfx.play("door", -12, 1.9)
 func _fire() -> void:
 	if cd > 0 or rl > 0: return
-	var w: Dictionary = W[cur]; var a: Array = G.S.waf[cur]; if a[0] <= 0: Sfx.play("ui", -4, 1.6); cd = .25; _reload(); return
-	a[0] -= 1; cd = w.cd; var c = G.player.cam; var o: Vector3 = c.global_position; var m: Vector3 = model.global_transform * mz; kick = 1.0; fl_t = .05; flash.global_position = m; G.player.pitch = clampf(G.player.pitch + w.rec, -1.45, 1.45); G.player.rotation.y += randf_range(-.3, .3) * w.rec
-	Sfx.at("gun", m, 6, {"pistole": 1.15, "flinte": .62, "gewehr": .95}[cur]); Sfx.at("hit2", m, 0, .8); var sum := {}
+	var w: Dictionary = W[cur]; var a: Array = G.S.waf[cur]; if a[0] <= 0: Sfx.play("ui", -4, 1.6); cd = .25 if a[1] > 0 else 1.6; _reload(); return
+	a[0] -= 1; cd = w.cd; var c = G.player.cam; var o: Vector3 = c.global_position; if G.player.mode == "veh" and _wagen() and not _wagen().fpv: o -= c.global_basis.z * maxf(0, (_wagen().global_position - o).dot(-c.global_basis.z) + .6)
+	var m: Vector3 = model.global_transform * mz; kick = 1.0; fl_t = .05; flash.global_position = m; G.player.pitch = clampf(G.player.pitch + w.rec, -1.45, 1.45); G.player.rotation.y += randf_range(-.3, .3) * w.rec
+	Net.live.ev("schuss", [cur, m]); Sfx.at("gun", m, 6, {"pistole": 1.15, "flinte": .62, "gewehr": .95}[cur]); Sfx.at("hit2", m, 0, .8); var sum := {}
 	for i in w.get("n_", 1):
 		var s: float = w.sp * lerpf(1.0, .30, aim) * (1.0 + G.player.spd * .15); var f: Vector3 = (-c.global_basis.z + c.global_basis.x * randfn(0, s) + c.global_basis.y * randfn(0, s)).normalized(); var r := _wall(o, f, 260); var L: float = o.distance_to(r.position) if r.size() else 260.0; var q := _pick(o, f, L)
 		if q.size():
 			_blut(q.p, f); _wunde(q.h, q.b, q.p, f, .10 if cur == "flinte" else .17); var k: int = q.h.get_instance_id(); if not sum.has(k): sum[k] = [q, 0.0, f]
 			sum[k][1] += w.d * {"kopf": 3.2, "rumpf": 1.0, "arm": .55, "bein": .6}[q.z] * clampf(1.25 - q.d * (.035 if cur == "flinte" else .004), .25, 1)
 		elif r.size(): _loch(r, f)
-		_spur(m, o + f * minf(L, q.d if q.size() else L))
+		var en: Vector3 = o + f * minf(L, q.d if q.size() else L); _spur(m, en); Net.live.ev("spur", [m, en, q.is_empty() and r.size() > 0])
 	for k in sum: wound(sum[k][0].h, sum[k][0].z, sum[k][0].b, sum[k][1], sum[k][2], "schuss")
 	alarm(o, 55); if sum.size() or randf() < .35: G.main.wanted(1)
+func blitz(p: Vector3) -> void: fl_t = .05; flash.global_position = p
 func _spur(a: Vector3, b: Vector3) -> void:
 	var d := b - a; if d.length() < 3: return
 	var m := MeshInstance3D.new(); var x := BoxMesh.new(); x.size = Vector3(.012, .012, minf(d.length(), 9)); var t := StandardMaterial3D.new(); t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; t.albedo_color = Color(1, .85, .5, .7); t.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; x.material = t; m.mesh = x; m.top_level = true; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
 	m.look_at_from_position(a + d.normalized() * x.size.z * .5, b, Vector3.UP if absf(d.normalized().y) < .98 else Vector3.RIGHT); var w := create_tween(); w.tween_property(m, "global_position", b - d.normalized() * x.size.z * .5, clampf(d.length() / 420.0, .02, .3)); w.tween_callback(m.queue_free)
 func _loch(r: Dictionary, f: Vector3) -> void:
 	var c = r.collider
-	if c is Vehicle: c.hp = maxf(0, c.hp - W[cur].d * .22); Sfx.at("crash", r.position, -14, 2.0)
+	if c is Vehicle: c.hp = maxf(0, c.hp - W[cur].get("d", 20.0) * .22); Sfx.at("crash", r.position, -14, 2.0)
 	elif c is Object and c.has_meta("bump"): c.get_meta("bump").call(null, f * 1.0); Sfx.at("crash", r.position, -14, 2.0)
 	_wolke(r.position, r.normal, Color(.55, .52, .47), 7, .035); if c is AnimatableBody3D or c is CharacterBody3D or c is RigidBody3D: return
 	var m := MeshInstance3D.new(); var q := CylinderMesh.new(); q.top_radius = .006; q.bottom_radius = .011; q.height = .002; q.radial_segments = 8; q.rings = 0; var t := StandardMaterial3D.new(); t.albedo_color = Color(.03, .03, .03); q.material = t; m.mesh = q; m.top_level = true; add_child(m)
@@ -162,6 +177,7 @@ func _loch(r: Dictionary, f: Vector3) -> void:
 func _wolke(p: Vector3, n: Vector3, c: Color, cnt: int, s: float) -> void:
 	var g := CPUParticles3D.new(); g.top_level = true; g.one_shot = true; g.explosiveness = 1.0; g.amount = cnt; g.lifetime = .55; g.direction = n; g.spread = 38; g.initial_velocity_min = .8; g.initial_velocity_max = 2.8; g.gravity = Vector3(0, -7, 0); var b := SphereMesh.new(); b.radius = s * .5; b.height = s; b.radial_segments = 6; b.rings = 3; var t := StandardMaterial3D.new(); t.albedo_color = c; t.roughness = .5; b.material = t; g.mesh = b; add_child(g); g.global_position = p; g.emitting = true; get_tree().create_timer(1.2).timeout.connect(g.queue_free)
 func _blut(p: Vector3, f: Vector3, viel := 1.0) -> void:
+	Net.live.ev("blut", [p, f, viel])
 	_wolke(p, -f + Vector3(0, .4, 0), Color(.28, .01, .01), int(9 * viel), .020); _wolke(p, f, Color(.24, .005, .005), int(12 * viel), .014)
 	var r := _wall(p + f * .5, (f + Vector3(0, -.9, 0)).normalized(), 3.0); if r.size() and not r.collider is CharacterBody3D: _boden(r.position, r.normal, randf_range(.20, .42) * viel, 0.0)
 func _fleck() -> void:
@@ -184,14 +200,17 @@ func _boden(p: Vector3, n: Vector3, s: float, wachs: float) -> void:
 ## Blut auf Kleidung und Haut, haengt am Knochen
 func _wunde(h: Human, b: String, p: Vector3, f: Vector3, s: float) -> void:
 	if not h.sk or not h.B.idx.has(b): return
+	if Net.on and not Net.live.echo: Net.live.ev("wunde", [Net.live.ref(h), b, h.bone(b).affine_inverse() * p, f, s])
 	var o := st(h); if o.wund.size() > 7: o.wund.pop_front().queue_free()
 	var a := BoneAttachment3D.new(); h.sk.add_child(a); a.bone_idx = h.B.idx[b]; var d := _dek(Vector3(s, .20, s)); a.add_child(d); d.global_transform = Transform3D(_quer(-f), p + f * .05); o.wund.append(a)
 	o.wo = [b, h.bone(b).affine_inverse() * p]
 func laut(h: Human, w: String) -> void:
 	if schrei_t > 0 and w == "schrei": return
 	if w == "schrei": schrei_t = .22
+	if Net.on and not Net.live.echo: Net.live.ev("laut", [Net.live.ref(h), w])
 	Sfx.at("%s%s%d" % [w, "W" if h.A.get("sex", 0.0) > .5 else "M", randi() % 3], h.bpos("head"), 2 if w == "schrei" else -3, randf_range(.94, 1.06))
 func _lache(p: Vector3) -> void:
+	Net.live.ev("lache", [p])
 	var r := _wall(p + Vector3(0, .5, 0), Vector3.DOWN, 2.5); if r.size(): _boden(r.position, r.normal, .25, randf_range(1.2, 1.8))
 # ---------------------------------------------------------------- Opfer
 func st(h: Human) -> Dictionary:
@@ -202,7 +221,9 @@ func busy(h: Human) -> bool: var k := h.get_instance_id(); return V.has(k) and V
 ## Treffer: Zone, Knochen, Schaden, Richtung, Art (faust, schlaeger, schuss, auto)
 func wound(h: Human, z: String, b: String, d: float, f: Vector3, art: String) -> void:
 	if not is_instance_valid(h): return
-	var o := st(h)
+	if Net.on and Net.live.treffer(h, z, b, d, f, art): return
+	var o := st(h); if von: o.fremd = von
+	else: o.erase("fremd")
 	if h.ragdoll and is_instance_valid(o.rag) and o.rag.rb.has(b): o.rag.rb[b].apply_impulse(f * minf(d, 60) * .4)
 	if o.tot: return
 	o.hp -= d; if z == "bein" and d > 9: o.bein = minf(1, o.bein + d / 60.0)
@@ -212,7 +233,9 @@ func wound(h: Human, z: String, b: String, d: float, f: Vector3, art: String) ->
 	if o.hp <= 0:
 		o.tot = art == "schuss" and not o.npc; _fall(o, b, f, d); o.t = 1e9 if o.tot else randf_range(11, 17); o.hp = 0
 		if o.tot: _lache(h.bpos("chest")); get_tree().create_timer(45).timeout.connect(func(): _weg(h))
-		if is_instance_valid(G.main.traffic) and not o.npc: G.main.wanted(1)
+		if is_instance_valid(G.main.traffic) and not o.npc:
+			if von: Net.live.zu(von, "gesucht", [])
+			else: G.main.wanted(1)
 		if o.get("duell", false): _gewonnen(o)
 	elif art in ["auto", "spez"] or d > 30 and (z != "arm" or art != "schuss") or z == "bein" and d > 20 or randf() < d / 90.0: _fall(o, b, f, d); o.t = randf_range(1.6, 3.2)
 	else: o.s = "taumel"; o.t = .38; o.v = Vector3(f.x, 0, f.z).normalized() * clampf(d * .10, .5, 2.4); h.act = ""; h.play("stance" if o.mut and art != "schuss" else "idle", 1.0, .1)
@@ -243,7 +266,9 @@ func _physics_process(dt: float) -> void:
 	if hurt_t > 0: hurt_t -= dt
 	schrei_t -= dt; sp_cd -= dt; if ich.has("sp"): _spez(ich, G.player.hum, null, dt)
 func _opfer(o: Dictionary, dt: float) -> void:
-	var h: Human = o.h; o.t -= dt; var pp: Vector3 = G.player.global_position
+	var h: Human = o.h; o.t -= dt; var pp: Vector3 = G.player.global_position; var fr: bool = o.has("fremd")
+	if fr and not Net.peers.has(o.fremd): o.erase("fremd"); fr = false
+	if fr: pp = Net.peers[o.fremd].get("p", pp)
 	h.flinch = h.flinch.lerp(Vector3.ZERO, minf(1, dt * 7))
 	match o.s:
 		"liegt":
@@ -257,8 +282,8 @@ func _opfer(o: Dictionary, dt: float) -> void:
 		"kampf":
 			if o.has("sp"): _spez(o, h, null, dt); return
 			var d := pp - h.global_position; d.y = 0; var L := d.length(); var du: bool = o.get("duell", false)
-			if o.t <= 0 or L > 16 or o.hp < 28 and not du or G.player.mode != "walk": o.duell = false; o.s = ""; _los(o, pp); return
-			if ziel == null and not o.get("crew", false): ziel = h
+			if o.t <= 0 or L > 16 or o.hp < 28 and not du or not fr and G.player.mode != "walk": o.duell = false; o.s = ""; _los(o, pp); return
+			if ziel == null and not fr and not o.get("crew", false): ziel = h
 			_ran(o, h, d, L, null, dt)
 		"folgt":
 			if o.has("sp"): _spez(o, h, ziel, dt); return
@@ -285,6 +310,7 @@ func _ran(o: Dictionary, h: Human, d: Vector3, L: float, zh: Human, dt: float) -
 			o.erase("hit")
 			if L < 1.45:
 				if zh: Sfx.at("hit", zh.bpos("head")); wound(zh, "kopf", "head", randf_range(9, 15), f, "faust")
+				elif o.has("fremd"): Net.live.zu(o.fremd, "autsch", [f])
 				else: _autsch(h, f)
 	var r := 1.15; if o.has("spez") and Freunde.SP[o.spez].has("leap") and o.get("spn", 1) <= 0: r = 2.6
 	if L > r: _geh(h, f * (3.4 if L > 3 else 1.5) * (1.0 - .5 * o.bein), dt); h.play("run" if L > 3 else "stance", 1.0, .15)
@@ -381,7 +407,8 @@ func _process(dt: float) -> void:
 	var on := _on(); var p := G.player; cd = maxf(0, cd - dt); up_t = maxf(0, up_t - dt); kick = lerpf(kick, 0.0, minf(1, dt * 12)); fl_t -= dt; flash.light_energy = 1.4 if fl_t > 0 else 0.0
 	cross.visible = on and (cur != "faust" or up_t > 0); amm.visible = on and W[cur].has("mag"); if not is_instance_valid(p): return
 	if amm.visible: amm.text = "%s   %s" % [W[cur].n, "lädt nach" if rl > 0 else "%d / %d" % G.S.waf[cur]]
-	if p.mode != "walk" and model: model.visible = false
+	if p.mode != "walk" and model: _fahrwaffe(p, on)
+	if p.mode != "walk" and not W[cur].has("mag"): cross.visible = false; return
 	if not on: aim = 0; p.fov_add = 0; return
 	var gun: bool = W[cur].has("mag"); aim = move_toward(aim, 1.0 if gun and rl <= 0 and Input.is_action_pressed("hitR") else 0.0, dt * 6); p.fov_add = -(76.0 - W[cur].get("az", 76.0)) * smoothstep(0, 1, aim)
 	if gun and W[cur].get("auto", false) and Input.is_action_pressed("hitL"): _fire()

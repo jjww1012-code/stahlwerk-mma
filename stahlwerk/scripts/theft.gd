@@ -68,7 +68,8 @@ func _find(p: Player) -> Dictionary:
 	var o := p.global_position; var best := {}; var bd := 3.1
 	var tr: Traffic = G.main.traffic
 	if tr:
-		for c in tr.cars:
+		for c in tr.cars + Net.live.wl:
+			if not is_instance_valid(c): continue
 			var d: float = c.global_position.distance_to(o)
 			if d < bd + .4 and c.v < 3.5: bd = d; best = {"car": c}
 	for k in G.world.chunks:
@@ -95,7 +96,7 @@ func _parked(p: Player) -> void:
 func _jack(p: Player) -> void:
 	var c = cur.get("car"); cur = {}
 	if not is_instance_valid(c) or not G.main.traffic: return
-	var t: Transform3D = c.global_transform; var kind: String = c.kind; var col: Color = c.get_meta("col", Color(.3, .3, .32)); G.main.traffic.cars.erase(c); c.queue_free()
+	var t: Transform3D = c.global_transform; var kind: String = c.kind; var col: Color = c.get_meta("col", Color(.3, .3, .32)); Net.live.geklaut(c); G.main.traffic.cars.erase(c); c.queue_free()
 	var h := Human.new(); G.main.traffic.add_child(h); h.setup(Looks.rnd(randi_range(1, 400), "npc"), {"layers": 4, "expr": false}); h.global_transform = Transform3D(Basis(Vector3.UP, atan2(t.basis.x.x, t.basis.x.z)), t.origin + t.basis.x * 1.5); var push := t.basis.x * 3.2 + Vector3(0, 1.6, 0)
 	h.built.connect(func(): if not h.ragdoll: Ragdoll.start(h, push, "chest", push))
 	get_tree().create_timer(16).timeout.connect(func(): if is_instance_valid(h): h.queue_free())

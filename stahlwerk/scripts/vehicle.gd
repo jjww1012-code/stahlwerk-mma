@@ -162,15 +162,19 @@ func _wheelie(dt: float) -> void:
 	if whl > 1.42 and drv: throw_off(Vector3(0, 2, 0) - global_basis.z * 2)
 func _land() -> void:
 	Sfx.at("crash" if air > 1.6 else "fall", global_position, -6); if drv: drv.shake = minf(1, air * .4); if air > .9: G.toast.emit("Sprung: %.1f Sekunden" % air); Story.jump(air)
-	if S.bike and air > 2.6 and drv: throw_off(velocity * .6 + Vector3(0, 3, 0))
+	if S.bike and air > 5.0 and drv: throw_off(velocity * .6 + Vector3(0, 3, 0))
 func _hit(want: Vector3) -> void:
+	var cs = get_slide_collision(0).get_collider_shape()
+	if cs is CollisionShape3D and cs.has_meta("mast"):
+		var ma: Dictionary = cs.get_meta("mast"); if Props.umfahren(ma, want): Net.live.ev("mast", [ma.p, want]); v -= signf(v) * .28; global_position += get_slide_collision(0).get_remainder()
+		return
 	var real := get_real_velocity(); var loss := want.length() - Vector3(real.x, 0, real.z).length(); var c := get_slide_collision(0); var o := c.get_collider(); var nn := c.get_normal(); var imp := maxf(0, -want.dot(nn))
 	if o is Vehicle: o.v += want.dot(o.global_basis.z) * .45; o.vl += want.dot(o.global_basis.x) * .45; o.asleep = 0
 	if o and o.has_meta("bump"): o.get_meta("bump").call(self, want)
 	var nv := want - nn * want.dot(nn) * 1.18; v = nv.dot(global_basis.z); vl = nv.dot(global_basis.x) * .5
 	if imp > 4.0 and crash_t <= 0:
 		Sfx.at("crash", global_position, clampf(-14 + imp, -12, 4)); crash_t = clampf(imp * .025, .1, .8); hp = maxf(0, hp - imp * .6); if drv: drv.shake = clampf(imp * .06, .2, 1)
-		if drv and S.bike and imp > 10.5: throw_off(want * .55 + Vector3(0, 3.2, 0) + nn * 1.5)
+		if drv and S.bike and imp > 24.0: throw_off(want * .55 + Vector3(0, 3.2, 0) + nn * 1.5)
 		elif drv and imp > 16: G.S.hp = maxf(8, G.S.hp - (imp - 14) * 1.1)
 ## Vom Motorrad fliegen: Ragdoll, danach aufstehen
 func throw_off(vel: Vector3) -> void:

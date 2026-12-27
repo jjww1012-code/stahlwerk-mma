@@ -30,7 +30,7 @@ func _load() -> void:
 			var P: Vector3 = d.p[j]; var T: Vector3 = d.p[mini(j + 1, d.pi[i + 1] - 1)] - d.p[maxi(j - 1, d.pi[i])]; T.y = 0; T = T.normalized(); var key := "%s %d %d" % [nm[q], int(P.x / 8), int(P.z / 8)]; if not st.has(key): st[key] = [nm[q], P + Vector3(-T.z, 0, T.x) * 5.0]
 	d.st = st.values(); set.call_deferred("B", d)
 ## Fahrplanzeit: laeuft in Echtzeit, fuer alle Mitspieler gleich (7 bis 20 Uhr, dann von vorn)
-static func now() -> float: return 7 * 3600.0 + fmod(Time.get_unix_time_from_system(), 13 * 3600.0)
+static func now() -> float: return 7 * 3600.0 + fmod(Net.zeit(), 13 * 3600.0)
 func _process(dt: float) -> void:
 	if not G.playing or not G.player: return
 	var bb: bool = G.world.region == "bb"
@@ -55,17 +55,17 @@ func _physics_process(dt: float) -> void:
 # ---------------------------------------------------------------- Autos
 func _spawn(pp: Vector3) -> void:
 	for i in range(cars.size() - 1, -1, -1): if cars[i].global_position.distance_to(pp) > 330 or not Roads.E.has(cars[i].k): cars[i].queue_free(); cars.remove_at(i)
-	for i in range(peds.size() - 1, -1, -1): if peds[i].global_position.distance_to(pp) > (95 if not peds[i].get("ragdoll") else 60) or not Roads.E.has(peds[i].get_meta("k")): peds[i].queue_free(); peds.remove_at(i)
+	for i in range(peds.size() - 1, -1, -1): if peds[i].global_position.distance_to(pp) > (95 if not peds[i].get("ragdoll") or Net.on else 60) or not Roads.E.has(peds[i].get_meta("k")): peds[i].queue_free(); peds.remove_at(i)
 	if Roads.E.is_empty() or G.main.busy: return
 	nt -= 1; if nt <= 0: nt = 4; _near(pp)
 	for t in 5:
-		if nearp.is_empty() or peds.size() >= maxp: break
+		if nearp.is_empty() or peds.size() + Net.live.zahl(0) >= maxp: break
 		var k: String = nearp[rn.randi() % nearp.size()]; if not Roads.E.has(k): break
 		var e: Dictionary = Roads.E[k]; var s = rn.randf() * e.len; var d: float = Roads.at(e, s)[0].distance_to(pp); var f = G.player.cam.global_basis.z.dot(pp - Roads.at(e, s)[0]) / maxf(d, .1); if d > (18 if f < -.2 else 45) and d < 85: _newped(k, s); break
 	var ks := Roads.E.keys(); var night: bool = G.hr() < 6 or G.hr() > 22
 	for t in 14:
 		var k: String = ks[rn.randi() % ks.size()]; var e: Dictionary = Roads.E[k]; var s = rn.randf() * e.len; var a := Roads.at(e, s); var d: float = a[0].distance_to(pp)
-		if e.drv and cars.size() < (maxc if not night else 6) and d > 85 and d < 290 and e.len > 12 and absf(a[0].y - pp.y) < 90: _newcar(k, e, s)
+		if e.drv and cars.size() + Net.live.wl.size() < (maxc if not night else 6) and d > 85 and d < 290 and e.len > 12 and absf(a[0].y - pp.y) < 90: _newcar(k, e, s)
 var nt := 0
 var nearp: Array = []
 func _near(pp: Vector3) -> void:
@@ -91,6 +91,9 @@ func _drive(c: Car, dt: float, pp: Vector3) -> void:
 	var rest: float = (e.len - c.s) if c.dr > 0 else c.s; if rest < 16 and e.len > 20: tv = minf(tv, 4.5 + rest * .3)
 	var look := 6.0 + c.v * 1.3; var o := c.global_position
 	for q in cars: if q != c: tv = minf(tv, _gap(q.global_position - o, f, look, q.v if q.global_basis.z.dot(f) > .3 else 0.0))
+	for q in Net.live.wl: if is_instance_valid(q): tv = minf(tv, _gap(q.global_position - o, f, look, q.v if q.global_basis.z.dot(f) > .3 else 0.0))
+	if Net.on:
+		for q in Net.peers.values(): if q.has("p") and q.get("reg", "") == G.world.region: tv = minf(tv, _gap(q.p - o, f, look, maxf(q.v, 0) if q.mode == "veh" else 0.0))
 	for q in buses.values(): tv = minf(tv, _gap(q.n.global_position - q.n.global_basis.z * 5.0 - o, f, look + 3, q.v))
 	if G.player.mode != "off": var pv: float = G.player.veh.v if G.player.veh else 0.0; tv = minf(tv, _gap(pp - o, f, look, maxf(pv, 0)))
 	c.v = move_toward(c.v, tv, dt * (2.4 if tv > c.v else 8.0)); c.s += c.v * dt * c.dr; (c.m.get_node("shell") as MeshInstance3D).material_override.set_shader_parameter("brake", 1.0 if tv < c.v - .3 else 0.0)
@@ -106,7 +109,7 @@ func _gap(d: Vector3, f: Vector3, look: float, ov: float) -> float:
 static func _beruehrt(v: Vehicle, p: Vector3) -> bool:
 	var l := v.global_transform.affine_inverse() * p; var b: Vector3 = v.S.box; return absf(l.x) < b.x * .5 + .16 and absf(l.z) < b.z * .5 + .20 and absf(l.y) < 1.8
 func _newped(k: String, s: float) -> void:
-	var h := Human.new(); add_child(h); h.setup(Looks.rnd(rn.randi_range(1, 400), "npc"), {"layers": 6, "expr": false}); h.set_meta("k", k); h.set_meta("s", s); h.set_meta("d", 1 if rn.randf() < .5 else -1); h.set_meta("v", rn.randf_range(1.05, 1.6)); h.set_meta("side", (-1 if rn.randf() < .5 else 1)); h.set_meta("sd", rn.randi()); h._fist(.3); peds.append(h); _pedpos(h, true)
+	var h := Human.new(); add_child(h); var sl := rn.randi_range(1, 400); h.set_meta("look", sl); h.setup(Looks.rnd(sl, "npc"), {"layers": 6, "expr": false}); h.set_meta("k", k); h.set_meta("s", s); h.set_meta("d", 1 if rn.randf() < .5 else -1); h.set_meta("v", rn.randf_range(1.05, 1.6)); h.set_meta("side", (-1 if rn.randf() < .5 else 1)); h.set_meta("sd", rn.randi()); h._fist(.3); peds.append(h); _pedpos(h, true)
 func _pedpos(h: Human, hard := false) -> void:
 	var e: Dictionary = Roads.E.get(h.get_meta("k"), {}); if e.is_empty(): return
 	var a := Roads.at(e, h.get_meta("s")); var d: Vector3 = a[1]; var n := Vector3(-d.z, 0, d.x).normalized(); var off: float = h.get_meta("side") * ((e.w + 1.2) if e.drv else minf(e.w * .5, 1.0)); var p: Vector3 = a[0] + n * off; if e.l == 0: p.y = G.world.height(p.x, p.z)

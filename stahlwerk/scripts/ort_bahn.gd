@@ -57,7 +57,7 @@ static func kachel(p: Vector3) -> Vector2i: return Vector2i(floori(p.x / 512.0),
 
 # ---- Fahrplan: alles haengt nur an der Uhr
 static var vor := 0.0 # Versatz der Bahnuhr (Test)
-static func jetzt() -> float: return Time.get_ticks_msec() * .001 + vor
+static func jetzt() -> float: return fmod(Net.zeit(), 1.0e7) + vor
 static func _weg(u: float) -> float:
 	var ta := VM / AC
 	if u < ta: return .5 * AC * u * u
@@ -819,7 +819,7 @@ class Zug extends Node3D:
 	var hielt := true
 	var gruss := false
 	func _ready() -> void:
-		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; OrtBahn._mats(); OrtBahn.tafeln = OrtBahn.tafeln.filter(func(x): return is_instance_valid(x))
+		Live.bahn = self; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; OrtBahn._mats(); OrtBahn.tafeln = OrtBahn.tafeln.filter(func(x): return is_instance_valid(x))
 		var sc := Shader.new(); sc.code = OrtBahn.SEIL_SH
 		for i in 2:
 			var w := OrtBahn._wagen(i + 1); add_child(w); wag.append(w); ton.append(Sfx.loop3("bus", w, 5.0))

@@ -22,12 +22,21 @@ static func go(k: String) -> void:
 	var p := G.player
 	if p.mode != "walk" or G.main.busy or G.main._indoor(): G.toast.emit("Dafür musst du draußen zu Fuß sein"); return
 	var x := Luft.new(); x.kind = k; G.main.add_child(x); x.start()
-## Gleitschirm von ueberall: 180 m ueber dir geht es los
+## Fallschirmsprung von ueberall: 1200 m ueber dir geht es los
 static func schirm() -> void:
 	var p := G.player
 	if p.mode != "walk" or G.main.busy or G.main._indoor(): G.toast.emit("Dafür musst du draußen zu Fuß sein"); return
-	G.main.para(Transform3D(Basis(Vector3.UP, p.rotation.y), p.global_position + Vector3(0, 180, 0)))
+	G.main.para(Transform3D(Basis(Vector3.UP, p.rotation.y), p.global_position + Vector3(0, 1200, 0)), "sprung")
+## nur ansehen: Fluggeraet eines Mitspielers
+func puppe() -> void:
+	over = true; add_child(body); set_physics_process(false); set_process_unhandled_input(false)
+	match kind:
+		"plane": _plane()
+		"heli": _heli()
+		"drone": _drone()
+	snd = Sfx.loop3("bike" if kind != "plane" else "car", self, 22.0); snd.volume_db = -8; snd.pitch_scale = {"plane": 1.0, "heli": .55, "drone": 1.8}[kind]
 func start() -> void:
+	Live.flug = self
 	P = G.player; home = P.global_position; yaw = P.rotation.y; P.mode = "para"; P.visible = false; P.col.disabled = true; add_child(body)
 	match kind:
 		"plane": global_position = home + Vector3(0, 160, 0); v = 52; _plane()
@@ -117,24 +126,26 @@ func _raus() -> void:
 	if kind == "drone": _zurueck(); return
 	if ground and vel.length() < 8: _ende(); P.leave(global_position + global_basis.x * 2.2 + Vector3(0, .3 - (1.4 if kind == "plane" else 1.4), 0)); queue_free(); return
 	if global_position.y - G.world.height(global_position.x, global_position.z) < 35: G.toast.emit("Zu tief zum Abspringen: erst landen oder höher steigen"); return
-	_ende(); var g := Glider.new(); G.main.add_child(g); g.start(Transform3D(Basis(Vector3.UP, yaw), global_position)); queue_free()
+	_ende(); var g = Glider.new(); g.kind = "sprung"; G.main.add_child(g); g.start(Transform3D(Basis(Vector3.UP, yaw), global_position)); queue_free()
 func _zurueck() -> void: _ende(); body.visible = false; P.leave(home); queue_free(); G.main.travel(home)
 func _knall() -> void:
 	_ende(); body.visible = false; boom(global_position, 9.0 if kind == "drone" else 13.0)
 	if kind == "drone": await get_tree().create_timer(1.6).timeout; _zurueck(); return
 	G.S.hp = maxf(8, G.S.hp - 45); P.shake = 1; var q := global_position - vel.normalized() * 4; q.y = G.world.height(q.x, q.z) + .4; P.leave(q); G.toast.emit("Abgestürzt! Du bist gerade noch rausgekommen."); queue_free()
 ## Explosion: Blitz, Feuerball, Rauch, Truemmer; wer in der Naehe steht, fliegt weg
-static func boom(p: Vector3, r: float) -> void:
+static func boom(p: Vector3, r: float, echt := true) -> void:
+	if echt: Net.live.ev("boom", [p, r])
 	var n := Node3D.new(); G.main.add_child(n); n.global_position = p; var l := OmniLight3D.new(); l.light_color = Color(1, .65, .25); l.light_energy = 14; l.omni_range = r * 4; n.add_child(l); var tw := n.create_tween().set_parallel(); tw.tween_property(l, "light_energy", 0.0, .7)
 	for q: Array in [[60, .9, Color(1, .55, .12), 9.0, 1.7, true], [46, 3.6, Color(.10, .10, .10, .8), 4.5, 3.0, false], [70, 1.8, Color(.12, .10, .08), 17.0, .12, false]]:
 		var c := CPUParticles3D.new(); c.one_shot = true; c.explosiveness = .96; c.amount = q[0]; c.lifetime = q[1]; c.direction = Vector3.UP; c.spread = 95; c.initial_velocity_min = q[3] * .3; c.initial_velocity_max = q[3]; c.gravity = Vector3(0, 1.2 if q[4] > .5 else -11.0, 0); c.damping_min = 2.0 if q[4] > .5 else 0.0; c.damping_max = 5.0 if q[4] > .5 else .2; c.scale_amount_min = q[4] * .5; c.scale_amount_max = q[4] * r / 9.0
 		var m := SphereMesh.new(); m.radius = .5; m.height = 1; m.radial_segments = 10; m.rings = 6; var s := StandardMaterial3D.new(); s.albedo_color = q[2]; s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s.vertex_color_use_as_albedo = true; if q[5]: s.emission_enabled = true; s.emission = q[2]; s.emission_energy_multiplier = 5
 		m.material = s; c.mesh = m; var gr := Gradient.new(); gr.set_color(0, Color(1, 1, 1, 1)); gr.set_color(1, Color(1, 1, 1, 0)); c.color_ramp = gr; n.add_child(c); c.emitting = true
-	Sfx.at("knall", p, 12); Sfx.at("fall", p, 6, .5); var st = G.main.street
+	Sfx.at("knall", p, 12); Sfx.at("fall", p, 6, .5); n.get_tree().create_timer(5).timeout.connect(n.queue_free); var st = G.main.street
+	if not echt: return
 	if st:
 		for h in st.people():
 			if not is_instance_valid(h): continue
 			var d: Vector3 = h.global_position + Vector3(0, .9, 0) - p; var a := d.length(); if a > r: continue
 			st.wound(h, "rumpf", "chest", lerpf(95, 18, a / r), (d.normalized() + Vector3(0, .8, 0)).normalized(), "auto")
 		st.alarm(p, 70)
-	G.main.wanted(2); n.get_tree().create_timer(5).timeout.connect(n.queue_free)
+	G.main.wanted(2)

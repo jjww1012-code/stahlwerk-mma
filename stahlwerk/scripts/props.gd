@@ -100,7 +100,7 @@ static func _road(p: Vector2, rd: Dictionary) -> Dictionary:
 			if d - e.w < bd: var u := (b - a).normalized(); bd = d - e.w; best = {"d": d, "w": e.w, "q": x, "n": Vector2(-u.y, u.x), "hw": absi(int(p.x * 3.0) + int(p.y)) % 2}
 	return best
 static func place(n: Node3D, body: StaticBody3D, pr: PackedFloat32Array, _o: Vector3) -> void:
-	var by := {}; var cars := []
+	var by := {}; var cars := []; var masten := []
 	for i in range(0, pr.size(), 5):
 		var t := int(pr[i]); var p := Vector3(pr[i + 1], pr[i + 2], pr[i + 3]); var key := t
 		if t == 2: key = 20 + int(fposmod(p.x * 7.13 + p.z * 3.71, 8.0))
@@ -115,14 +115,24 @@ static func place(n: Node3D, body: StaticBody3D, pr: PackedFloat32Array, _o: Vec
 			10: sh = BoxShape3D.new(); sh.size = Vector3(3.9, 2.3, .1); y = 1.2
 			14, 15: sh = CylinderShape3D.new(); sh.radius = 1.4; sh.height = .8; y = .4
 			6, 7, 5, 9: sh = BoxShape3D.new(); sh.size = Vector3(.8, 1.6, .6); y = .8
-		if sh: var c := CollisionShape3D.new(); c.shape = sh; c.transform = Transform3D(Basis(Vector3.UP, pr[i + 4]), p + Vector3(0, y, 0) + (Basis(Vector3.UP, pr[i + 4]) * Vector3(0, 0, -.9) if t == 10 else Vector3.ZERO)); body.add_child(c); if t == 2: cd.c = c
+		if sh:
+			var c := CollisionShape3D.new(); c.shape = sh; c.transform = Transform3D(Basis(Vector3.UP, pr[i + 4]), p + Vector3(0, y, 0) + (Basis(Vector3.UP, pr[i + 4]) * Vector3(0, 0, -.9) if t == 10 else Vector3.ZERO)); body.add_child(c); if t == 2: cd.c = c
+			if t in [1, 12]: var ma := {"c": c, "k": key, "i": by[key].size() - 1, "mi": null, "p": p}; c.set_meta("mast", ma); masten.append(ma)
 	for t in by:
 		var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = mesh(t); m.instance_count = by[t].size(); for i in by[t].size(): m.set_instance_transform(i, by[t][i])
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = m; mi.name = "pr%d" % t; n.add_child(mi)
-		for q in cars: if q.k == t: q.mi = mi
+		for q in cars + masten: if q.k == t: q.mi = mi
 		if t in [3, 4, 5, 9, 13, 15]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.set_meta("cars", cars); var lp: Array = []; for i in range(0, pr.size(), 5): if int(pr[i]) == 1: lp.append(Vector3(pr[i + 1], pr[i + 2], pr[i + 3]))
-	n.set_meta("lamps", lp)
+	n.set_meta("lamps", lp); n.set_meta("masten", masten)
+## Laterne oder Schild knickt um; true, wenn sie noch stand
+static func umfahren(ma: Dictionary, f: Vector3) -> bool:
+	if not is_instance_valid(ma.c) or ma.c.disabled or not is_instance_valid(ma.mi): return false
+	ma.c.set_deferred("disabled", true); var mm: MultiMesh = ma.mi.multimesh; var tr: Transform3D = ma.mi.global_transform * mm.get_instance_transform(ma.i); mm.set_instance_transform(ma.i, Transform3D(Basis().scaled(Vector3.ONE * .0001), Vector3(0, -500, 0)))
+	var m := MeshInstance3D.new(); m.mesh = mm.mesh; ma.mi.add_child(m); m.global_transform = tr; var ax := Vector3.UP.cross(Vector3(f.x, 0, f.z).normalized()); if ax.length() < .5: ax = Vector3.RIGHT
+	var w := m.create_tween(); w.tween_method(func(u: float): m.global_basis = Basis(ax.normalized(), u) * tr.basis, 0.0, 1.5, .55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); Sfx.at("crash", tr.origin, -6, 1.5)
+	var nn: Node = ma.mi.get_parent(); if nn.has_meta("lamps"): var l: Array = nn.get_meta("lamps"); for i in range(l.size() - 1, -1, -1): if (l[i] as Vector3).distance_to(ma.p) < .3: l.remove_at(i)
+	return true
 ## Einfahrt Michaelstunnel: Sandstein mit Bogen, Betonring, Schild, Ampeln, Hoehenbegrenzung
 static func _michael(n: Node3D, body: StaticBody3D, b: MB, hw: float) -> void:
 	var S := Color(.64, .47, .38); var B := Color(.62, .61, .58); var H := 8.6; var W := hw + 6.5; var a := 5.08; var P := []; for i in 17: var w := PI - PI * i / 16.0; P.append(Vector2(a * cos(w), 3.15 + 2.28 * sin(w)))

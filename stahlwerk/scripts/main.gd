@@ -166,9 +166,9 @@ func race() -> void:
 			Story.raced(won); var x := rc; rc = null; x.ai = Callable(); await get_tree().create_timer(12).timeout
 			if is_instance_valid(x): x.queue_free()
 			return
-func para(t: Transform3D) -> void:
+func para(t: Transform3D, art := "gleit") -> void:
 	if busy or G.player.mode != "walk": return
-	var g := Glider.new(); add_child(g); g.start(t)
+	var g = Glider.new(); g.kind = art; add_child(g); g.start(t)
 ## tief im Gym oder in der Halle
 func _indoor() -> bool:
 	if world.region != "bb" or not is_instance_valid(G.player) or not sites: return false

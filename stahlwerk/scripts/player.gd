@@ -34,12 +34,14 @@ func save_pos() -> void:
 	if G.world.region != "bb": return # in Paris bleibt der letzte Ort in Baden-Baden gespeichert
 	if mode in ["walk", "veh"]: var p := global_position if mode == "walk" else veh.global_position + Vector3(0, .5, 0); G.S.pos = [p.x, p.y, p.z, rotation.y]
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and mode in ["walk", "para"]: rotation.y -= e.relative.x * G.cfg.sens; pitch = clampf(pitch - e.relative.y * G.cfg.sens * (-1 if G.cfg.invert else 1), -1.45, 1.45)
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and mode in ["walk", "para", "mit"]: rotation.y -= e.relative.x * G.cfg.sens; pitch = clampf(pitch - e.relative.y * G.cfg.sens * (-1 if G.cfg.invert else 1), -1.45, 1.45)
+	if mode == "mit" and e.is_action_pressed("veh"): get_viewport().set_input_as_handled(); Net.live.aussteigen(); return
 	if mode != "walk" or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: return
 	if e.is_action_pressed("use") and focus: get_viewport().set_input_as_handled(); _use()
 	elif e.is_action_pressed("veh"):
 		var v := near_veh()
-		if v: enter(v)
+		if Net.on and Net.live.einsteigen(): pass
+		elif v: enter(v)
 		elif G.main.theft: G.main.theft.press()
 	elif e.is_action_pressed("cam"): third = not third; hum.head(third)
 func _use() -> void:

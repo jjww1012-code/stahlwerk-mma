@@ -104,6 +104,6 @@ func skip_to(h: float) -> void:
 	var d := fposmod(h - S.hour, 24.0); if S.hour + d >= 24.0: S.day += 1
 	S.hour = h; S.food = maxf(5, S.food - d * 2.2); S.drink = maxf(5, S.drink - d * 2.6)
 ## Uhrzeit fuer Himmel und Licht (Cheat: immer Tag)
-func hr() -> float: return 13.0 if cfg.day else float(S.hour)
+func hr() -> float: return 13.0 if cfg.day and (not Net.on or Net.host) else float(S.hour)
 func clock() -> String: return "%02d:%02d" % [int(S.hour), int(fposmod(S.hour, 1.0) * 60)]
 func hint(k: String, n: float) -> void: pass

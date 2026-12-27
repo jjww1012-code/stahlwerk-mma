@@ -4,8 +4,8 @@ Open-World- und MMA-Spiel in der Ego-Perspektive, gebaut in Godot 4.7.2 auf der 
 
 ## Spielen
 Unter **Releases** die neueste Version laden:
-- **Mac (Apple Silicon):** `Stahlwerk_Version18.zip` entpacken, `Stahlwerk_V18.app` mit Rechtsklick und „Öffnen“ starten. Blockt macOS das Spiel, in den Systemeinstellungen unter „Datenschutz & Sicherheit“ auf „Dennoch öffnen“ klicken.
-- **Windows:** `Stahlwerk_V18_Windows.zip` komplett entpacken, `Stahlwerk.exe` starten. Auf einem echten Windows-PC ist diese Version noch nicht getestet.
+- **Mac:** Version 19 gibt es hier nur für Windows.
+- **Windows:** `Stahlwerk_V19_Windows.zip` komplett entpacken, `Stahlwerk.exe` starten. Auf einem echten Windows-PC ist diese Version noch nicht getestet.
 
 Online spielen geht ohne Router-Einstellung: im Menü „Mitspielen“ einen offenen Raum anklicken oder selbst einen öffnen. Alle brauchen dieselbe Version. Mehr dazu steht in `SERVER_ANLEITUNG.txt`.
 
