@@ -5,11 +5,13 @@ static var th: Theme
 static func box(c: Color, r := 3, pad := 10, bd := 0, bc := Color.WHITE) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(r); s.set_content_margin_all(pad); if bd: s.set_border_width_all(bd); s.border_color = bc
 	return s
+static var _fm := Mutex.new() # Schilder entstehen auch in Hintergrund-Threads
 static var _fc := {}
 static func font(w := 600, cond := true) -> SystemFont:
 	var key := w * 2 + int(cond)
+	_fm.lock()
 	if not _fc.has(key): _fc[key] = _font(w, cond)
-	return _fc[key]
+	var r: SystemFont = _fc[key]; _fm.unlock(); return r
 static func _font(w: int, cond: bool) -> SystemFont:
 	var f := SystemFont.new(); f.font_names = PackedStringArray(["Avenir Next Condensed", "Bahnschrift", "Roboto Condensed", "Arial Narrow", "Arial"] if cond else ["Avenir Next", "Segoe UI", "Roboto", "Arial"]); f.font_weight = w; f.antialiasing = TextServer.FONT_ANTIALIASING_LCD if false else TextServer.FONT_ANTIALIASING_GRAY; return f
 static func theme() -> Theme:

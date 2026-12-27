@@ -330,5 +330,6 @@ static func build(wl: Array, o: Vector3, SB: Array, shops: Array, hp: Pack = nul
 ## Praxen und Kanzleien tragen Namen echter Leute: nicht auf Schilder schreiben
 static var _pr: RegEx
 static func priv(t: String) -> bool:
+	mx.lock()
 	if not _pr: _pr = RegEx.create_from_string("(?i)\\bdr\\b|dr\\.|prof\\.|arzt|ärzt|praxis|psych|therap|heilpr|anwalt|anwält|kanzlei|notar|steuerb|hebamme|budapest")
-	return _pr.search(t) != null
+	var r := _pr.search(t) != null; mx.unlock(); return r

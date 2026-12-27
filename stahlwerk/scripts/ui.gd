@@ -71,6 +71,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		else: pause()
 	if G.main.busy or not G.player: return
 	if e.is_action_pressed("chat") and Net.on and not modal: get_viewport().set_input_as_handled(); chat(); return
+	if e.is_action_pressed("zeit") and not modal: G.main.zeit(); return
 	for q in [["phone", "Status"], ["inv", "Inventar"], ["map", "Karte"], ["cheat", "Cheats"]]:
 		if e.is_action_pressed(q[0]): 
 			get_viewport().set_input_as_handled()
@@ -108,7 +109,7 @@ func pause() -> void:
 	if G.main.busy and G.main.fight_n: l.append(["Kampf aufgeben", "", func(): close(); G.main.fight_n.give_up()])
 	else:
 		l.append(["Multiplayer", "Host" if Net.host else "verbunden" if Net.on else "", func(): net(pause)]); l.append(["Ich hänge fest (nach Hause)", "", func(): close(); G.main.unstuck()])
-	l.append(["Speichern und zum Hauptmenü", "", func(): get_tree().paused = false; G.main.to_title()]); l.append(["Speichern und beenden", "", func(): G.save(true); get_tree().quit()]); list("Pause", "%s   Tag %d" % [G.S.look.get("name", ""), G.S.day], l, 560)
+	l.append(["Speichern und zum Hauptmenü", "", func(): get_tree().paused = false; G.main.to_title()]); l.append(["Speichern und beenden", "", func(): G.save(true); G.ende()]); list("Pause", "%s   Tag %d" % [G.S.look.get("name", ""), G.S.day], l, 560)
 func back(f: Callable) -> void: if f.is_valid(): f.call()
 else: close()
 func settings(f: Callable) -> void:
@@ -116,7 +117,7 @@ func settings(f: Callable) -> void:
 	for q in [["Maus umkehren", "invert"], ["Schatten", "shadows"]]: var c := CheckButton.new(); c.text = q[0]; c.button_pressed = G.cfg[q[1]]; c.toggled.connect(func(x): G.cfg[q[1]] = x; G.main.quality()); v.add_child(c)
 	var h := HBoxContainer.new(); h.add_child(Kit.lab("Grafik", 17)); v.add_child(h); for i in 3: var b := Kit.btn(["Schnell", "Mittel", "Schön"][i], func(): G.cfg.quality = i; G.main.quality(); settings(f), 17); h.add_child(b); if int(G.cfg.quality) == i: b.add_theme_stylebox_override("normal", Kit.box(Kit.RED, 3, 11))
 	v.add_child(Kit.btn("Vollbild an / aus", func(): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN), 17)); v.add_child(Kit.btn("Fertig", func(): G.save_cfg(); back(f), 18, HORIZONTAL_ALIGNMENT_CENTER)); open(p)
-const KEYS := [["Laufen / Sprinten / Springen / Ducken", "WASD / Shift / Leertaste / Strg"], ["Benutzen, reden", "E"], ["Fahrzeug ein- und aussteigen", "F"], ["Auto klauen: geparktes / mit Fahrer", "F halten / F drücken"], ["Handy / Inventar / Karte / Cheats", "Tab / I / M / K"], ["Kamera wechseln / Licht / Hupe", "V / L / H"], ["Motorrad: Wheelie", "Strg halten + Gas"], ["Schlag links / rechts", "Linke / rechte Maustaste"], ["Haken: seitlich laufen + Schlag", "A oder D + Maus"], ["Aufwärtshaken: ducken + Schlag", "Strg + Maus"], ["Körperschlag: nach unten schauen + Schlag", "Maus runter"], ["Tritt links / rechts", "Q / E"], ["Low Kick / High Kick", "Strg / Shift + Q oder E"], ["Fronttritt", "W + Q"], ["Kraftschlag", "Shift + Schlag"], ["Block / Ausweichen", "Leertaste / Shift + A oder D"], ["Takedown, Abwehr am Boden", "F"], ["Spezialtechnik", "R (mit W, A, D wechseln)"]]
+const KEYS := [["Laufen / Sprinten / Springen / Ducken", "WASD / Shift / Leertaste / Strg"], ["Benutzen, reden", "E"], ["Fahrzeug ein- und aussteigen", "F"], ["Auto klauen: geparktes / mit Fahrer", "F halten / F drücken"], ["Handy / Inventar / Karte / Cheats", "Tab / I / M / K"], ["Kamera wechseln / Licht / Hupe", "V / L / H"], ["Motorrad: Wheelie", "Strg halten + Gas"], ["Zeitlupe an / aus", "Z"], ["Schlag links / rechts", "Linke / rechte Maustaste"], ["Haken: seitlich laufen + Schlag", "A oder D + Maus"], ["Aufwärtshaken: ducken + Schlag", "Strg + Maus"], ["Körperschlag: nach unten schauen + Schlag", "Maus runter"], ["Tritt links / rechts", "Q / E"], ["Low Kick / High Kick", "Strg / Shift + Q oder E"], ["Fronttritt", "W + Q"], ["Kraftschlag", "Shift + Schlag"], ["Straße: Faust / Tritt / Waffe wechseln", "Maustasten / Q / Mausrad"], ["Waffe: schießen / zielen / nachladen", "Links / rechts halten / R"], ["Straße: Spezialschlag (von deinen Leuten)", "R"], ["Block / Ausweichen", "Leertaste / Shift + A oder D"], ["Takedown, Abwehr am Boden", "F"], ["Spezialtechnik", "R (mit W, A, D wechseln)"]]
 func keys(f: Callable) -> void:
 	var l := []; for k in KEYS: l.append([k[0], k[1], null])
 	l.append(["Zurück", "", func(): back(f)]); list("Steuerung", "Ein Controller geht auch", l, 860)
@@ -124,7 +125,7 @@ func keys(f: Callable) -> void:
 func inventory() -> void: phone("Inventar")
 func phone(t: String) -> void:
 	ptab = t; var p := Kit.panel(); p.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); p.offset_left = 150; p.offset_right = -150; p.offset_top = 60; p.offset_bottom = -60; var v := VBoxContainer.new(); p.add_child(v); var h := HBoxContainer.new(); v.add_child(h)
-	for q in ["Status", "Karriere", "Technik", "Inventar", "Karte", "Taxi", "Fahrzeuge", "Cheats"]: var b := Kit.btn(q, phone.bind(q), 19); h.add_child(b); if q == t: b.add_theme_stylebox_override("normal", Kit.box(Kit.RED, 3, 11))
+	for q in ["Status", "Karriere", "Technik", "Inventar", "Karte", "Taxi", "Fahrzeuge", "Waffen", "Cheats"]: var b := Kit.btn(q, phone.bind(q), 19); h.add_child(b); if q == t: b.add_theme_stylebox_override("normal", Kit.box(Kit.RED, 3, 11))
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(sp); h.add_child(Kit.btn("Schließen", close, 19)); open(p)
 	if t == "Karte": var m := MapView.new(); m.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(m); return
 	var s := Kit.scroll(); v.add_child(s[0]); var x: VBoxContainer = s[1]; var S := G.S
@@ -152,8 +153,8 @@ func phone(t: String) -> void:
 			_rows(x, l)
 		"Taxi":
 			x.add_child(Kit.lab("Das Taxi bringt dich sofort hin", 18, Kit.DIM)); var l := []
-			for q in [["Zuhause", S.home], ["Stahlwerk", "gym"], ["Augustaplatz (Pedro und Bomsch)", "pedro"], ["Netto", "netto"], ["Festspielhaus", "fsh"], ["Restaurant Zum Schwarzwälder", "rest"], ["Merkur, Gleitschirm-Start", "para"], ["Flughafen", "term"]]:
-				var z = G.main.sites.pos.get(q[1]); if z == null or G.world.region != "bb": continue
+			for q in [["Zuhause", S.home], ["Arena im Louvre", "paris"], ["Eiffelturm, Open-Air-Ring", "eiffel"], ["Stahlwerk", "gym"], ["Augustaplatz (Pedro und Bomsch)", "pedro"], ["Netto", "netto"], ["Festspielhaus", "fsh"], ["Restaurant Zum Schwarzwälder", "rest"], ["Merkur, Gleitschirm-Start", "para"], ["Flughafen", "term"]]:
+				var z = G.main.sites.pos.get(q[1]); if z == null or (G.world.region == "paris") != (q[1] in ["paris", "eiffel"]): continue
 				var d: float = G.player.global_position.distance_to(z); var c := snappedf(4.0 + d * .0021, .1); l.append([q[0], "%.1f km   %s" % [d / 1000, G.eur(c)], func(): _taxi(z, c)])
 			if l.is_empty(): x.add_child(Kit.lab("Hier fahren keine Taxis.", 18))
 			_rows(x, l)
@@ -162,12 +163,32 @@ func phone(t: String) -> void:
 			l.append(["Immer Tag", on.call(G.cfg.day), func(): G.cfg.day = not G.cfg.day; G.save_cfg(); G.main.sky.set_time(G.hr()); phone("Cheats")])
 			l.append(["Polizei ausschalten", on.call(G.cfg.nopol), func(): G.cfg.nopol = not G.cfg.nopol; G.save_cfg(); G.main.police.stars = 0; phone("Cheats")])
 			for q in [["Sportwagen spawnen", "car"], ["Sportwagen Carbon spawnen", "car2"], ["Motorrad spawnen", "bike"], ["Roller spawnen", "scooter"], ["Limousine spawnen", "sedan"], ["Kompaktwagen spawnen", "hatch"], ["Transporter spawnen", "van"]]: l.append([q[0], "", func(): close(); G.main.theft.give(q[1])])
+			for q in [["Flugzeug fliegen", "plane"], ["Hubschrauber fliegen", "heli"], ["Kamikaze-Drohne starten", "drone"]]: l.append([q[0], "", func(): close(); Luft.go(q[1])])
+			l.append(["Gleitschirm hier starten", "", func(): close(); Luft.schirm()])
+			l.append(["Zeitlupe (Taste Z)", on.call(G.main.zeitlupe), func(): G.main.zeit(); phone("Cheats")])
+			l.append(["Alle Waffen", "", _alle_waffen])
 			l.append(["10.000 € aufs Konto", "", func(): G.earn(10000, "Cheat"); phone("Cheats")])
 			l.append(["Energie, Gesundheit, Essen, Trinken voll", "", _full])
 			x.add_child(Kit.lab("Schnell öffnen mit der Taste K", 18, Kit.DIM)); _rows(x, l)
+		"Waffen":
+			var l := []; x.add_child(Kit.lab("Wechseln mit dem Mausrad, zielen rechts, schießen links, nachladen R", 18, Kit.DIM))
+			for k in Street.ORDER.slice(1):
+				var w: Dictionary = Street.W[k]
+				if not S.waf.has(k): l.append([w.n, G.eur(w.p), _waffe.bind(k, true)])
+				elif w.has("mag"): l.append(["%s   noch %d Schuss" % [w.n, S.waf[k][0] + S.waf[k][1]], "%d Schuss für %s" % [w.am, G.eur(w.ap)], _waffe.bind(k, false)])
+				else: l.append([w.n, "gekauft", null])
+			for k in S.get("spez", []): l.append(["Spezialschlag: " + Freunde.SP[k].n + "   (von %s)" % k, "Taste R" if S.get("sp", "") == k else "auswählen", _spezial.bind(k)])
+			_rows(x, l)
 		"Fahrzeuge":
 			var l := []; for k in Garage.LIST: var g: Array = Garage.LIST[k]; var own: bool = S.veh.has(k); l.append([g[0] + "   " + g[2], "Bringen lassen (15 €)" if own else G.eur(g[1]), (func(): _bring(k)) if own else (func(): _buyv(k))])
 			x.add_child(Kit.lab("Gekaufte Fahrzeuge stehen vor deinem Zuhause", 18, Kit.DIM)); _rows(x, l)
+func _spezial(k: String) -> void: G.S.sp = k; phone("Waffen")
+func _alle_waffen() -> void:
+	for k in Street.ORDER.slice(1): G.main.street.give(k)
+	phone("Cheats")
+func _waffe(k: String, neu: bool) -> void:
+	var w: Dictionary = Street.W[k]; if G.pay(w.p if neu else w.ap, w.n if neu else "Munition"): G.main.street.give(k)
+	phone("Waffen")
 func _full() -> void:
 	for k in ["energy", "hp", "food", "drink"]: G.S[k] = 100.0
 	phone("Cheats")
@@ -280,7 +301,7 @@ class MapView extends Control:
 	var z := .11
 	var o := Vector2.ZERO
 	static var lines: Array = []
-	const NM := {"paris": "Arena im Louvre", "home": "Zuhause", "gym": "Stahlwerk", "netto": "Netto", "fsh": "Festspielhaus", "rest": "Restaurant", "loft": "Loft", "villa": "Villa", "term": "Flughafen", "para": "Gleitschirm", "stunt": "Stunt-Park Flugplatz Oos", "pedro": "Pedro und Bomsch"}
+	const NM := {"paris": "Arena im Louvre", "eiffel": "Eiffelturm", "home": "Zuhause", "gym": "Stahlwerk", "netto": "Netto", "fsh": "Festspielhaus", "rest": "Restaurant", "loft": "Loft", "villa": "Villa", "victoria": "Haus Victoria", "term": "Flughafen", "para": "Gleitschirm", "stunt": "Stunt-Park Flugplatz Oos", "pedro": "Pedro und Bomsch"}
 	func _ready() -> void:
 		clip_contents = true; o = Vector2(G.player.global_position.x, G.player.global_position.z)
 		if not lines.is_empty() or not FileAccess.file_exists("res://data/bb/roads.bin"): return

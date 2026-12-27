@@ -25,10 +25,11 @@ static func data() -> Dictionary:
 static func asset(n: String) -> Pack:
 	mx.lock()
 	if not assets.has(n): assets[n] = Pack.open(F + "a_" + n + ".bin")
-	mx.unlock(); return assets[n]
+	var r: Pack = assets[n]; mx.unlock(); return r
 static func tex(n: String) -> Texture2D:
+	mx.lock()
 	if not texc.has(n): texc[n] = World.load_tex(F + "tex/" + n)
-	return texc[n]
+	var r: Texture2D = texc[n]; mx.unlock(); return r
 # ---------------------------------------------------------------- Aussehen
 const DEF := {"name": "Kämpfer", "sex": 0.0, "age": .15, "muscle": .7, "weight": .5, "cm": 180.0, "eth": [1.0, 0.0, 0.0], "shape": "", "t": {}, "skin": "young_caucasian_male", "tint": [1.0, 1.0, 1.0], "eye": "brown_eye", "brow": "brow1", "hair": "", "hairc": [.05, .032, .022], "grey": 0.0, "buzz": .8, "hlen": 0.0, "curl": 0.0, "fade": 0.0,
 	"beard": {"stub": 0.3, "chin": 0.0, "jaw": 0.0, "mus": 0.0, "side": 0.0, "dens": .9}, "beardc": [.05, .032, .022], "tat": [], "tattext": "", "bodyhair": 0.0, "freckles": 0.0, "scar": 0.0, "shorts": [.05, .05, .06], "shorts2": [.8, .1, .08], "pat": 1, "hem": .62, "gloves": [.05, .05, .05], "outfit": "fight", "top": [1.0, 1.0, 1.0], "toptint": 0.0, "pants": [.2, .25, .35], "pantstint": 0.0, "shoes": "shoes01", "hat": "", "lefty": false}
@@ -162,9 +163,9 @@ static func _fur(fi: PackedInt32Array, mask: Callable, len: Callable, maxl: floa
 		for f in fi: ix.append(m[d.rv[f]] + l * K)
 	return _arr(pv, pn, uv, ix, sb, sw, c0, c1, col)
 static func _fit(p: Pack, v: PackedVector3Array) -> Array:
-	if not p.meta.has("cc"):
-		mx.lock(); p.meta["cc"] = {"rf": p.i32("rf"), "wt": p.f32("wt"), "of": p.f32("of"), "rv": p.i32("rv"), "uv": p.v2("uv"), "i": p.i32("i"), "bi": p.i32("bi"), "bw": p.f32("bw")}; mx.unlock()
-	var c: Dictionary = p.meta["cc"]; var s := Vector3.ONE * .1; var r: Array = p.meta["scr"]
+	mx.lock()
+	if not p.meta.has("cc"): p.meta["cc"] = {"rf": p.i32("rf"), "wt": p.f32("wt"), "of": p.f32("of"), "rv": p.i32("rv"), "uv": p.v2("uv"), "i": p.i32("i"), "bi": p.i32("bi"), "bw": p.f32("bw")}
+	var c: Dictionary = p.meta["cc"]; mx.unlock(); var s := Vector3.ONE * .1; var r: Array = p.meta["scr"]
 	if r[0] != null: s = Vector3(absf(v[r[0][0]].x - v[r[0][1]].x) / r[0][2], absf(v[r[1][0]].y - v[r[1][1]].y) / r[1][2], absf(v[r[2][0]].z - v[r[2][1]].z) / r[2][2]) * 1.0
 	else: s = Vector3(p.meta["sc"][0], p.meta["sc"][1], p.meta["sc"][2])
 	s *= .1 if r[0] != null and s.x > .5 else 1.0
@@ -189,9 +190,14 @@ var hgt := 1.8
 var ready_ := false
 var ragdoll := false
 signal built
+## Laeuft im Hintergrund-Thread und kennt die Figur nur ueber ihre Nummer: sie darf waehrenddessen verschwinden
+static func _arbeit(num: int, a: Dictionary, o: Dictionary, id: int) -> void: var r := compute(a, o); _fertig.bind(num, r, id).call_deferred()
+static func _fertig(num: int, r: Dictionary, id: int) -> void:
+	var h = instance_from_id(num)
+	if h is Human and not h.is_queued_for_deletion(): h._apply(r, id)
 func setup(a: Dictionary, o := {}, threaded := true) -> Human:
 	A = full(a); opt = o
-	if threaded: _tid += 1; var id := _tid; WorkerThreadPool.add_task(func(): var r := compute(A, opt); _apply.call_deferred(r, id))
+	if threaded: _tid += 1; WorkerThreadPool.add_task(Human._arbeit.bind(get_instance_id(), A.duplicate(true), opt.duplicate(true), _tid))
 	else: _apply(compute(A, opt), _tid)
 	return self
 var _tid := 0
@@ -352,7 +358,14 @@ func pose(dt: float) -> void:
 	for i in 21: sk.set_bone_pose_rotation(ab[i], Qs[i])
 	_stand(dt)
 	for k in ik: if k[2] > .01: _ik(k[0], k[1], k[2])
+	for k in grip: _greif(k, grip[k][0], grip[k][1])
 	if gw > .01: for n in ["footL", "footR"]: _sole(n)
+## Hand ausrichten: Finger zeigen nach f, Handflaeche nach p (global)
+var grip := {}
+func _greif(n: String, f: Vector3, p: Vector3) -> void:
+	var s := n.substr(4); var i := B.idx[n] as int; var h: Vector3 = J[i]; var fd: Vector3 = (J[B.idx["f31" + s]] - h).normalized(); var a: Vector3 = (J[B.idx["f21" + s]] - J[B.idx["f51" + s]]).normalized(); var pm := fd.cross(a).normalized(); if pm.dot(J[B.idx["f12" + s]] - J[B.idx["f31" + s]]) < 0: pm = -pm
+	pm = (pm - fd * pm.dot(fd)).normalized(); var inv := sk.global_basis.orthonormalized().inverse(); var F := (inv * f).normalized(); var Q := inv * p; Q = (Q - F * Q.dot(F)).normalized()
+	var g := Basis(F, Q, F.cross(Q)) * Basis(fd, pm, fd.cross(pm)).inverse(); var pb := sk.get_bone_global_pose(sk.get_bone_parent(i)).basis.orthonormalized(); sk.set_bone_pose_rotation(i, (pb.inverse() * g).get_rotation_quaternion())
 ## Stand: andere Koerpergroessen und Beinlaengen duerfen weder schweben noch einsinken
 const STANDS := ["idle", "walk", "talk", "look", "stance", "guard", "cheer", "curl", "victory"]
 var gy := 0.0

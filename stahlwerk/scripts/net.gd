@@ -50,7 +50,7 @@ func _server(dt: float) -> void:
 		_ss = 1.5; var aus := Srv.soll_aus(sid); var l := []
 		for id in peers: l.append(str(peers[id].name))
 		Srv.schreib({"id": sid, "raum": raum, "offen": oeff, "ver": VER, "code": code, "stat": stat, "leute": l, "aus": aus})
-		if aus: stop(); get_tree().quit(); return
+		if aus: G.ende(); return
 	uhr += dt / 60.0 * (.36 if uhr > 6.0 and uhr < 21.0 else .9)
 	if uhr >= 24.0: uhr -= 24.0; tag += 1
 	_h -= dt
@@ -201,7 +201,7 @@ func _take(k: String, a: Array) -> void:
 	elif k == "ready": early = true
 var early := false
 # ---- Raum im Internet: der Host bittet seinen Router um eine Freigabe, der Raum-Code enthaelt die Adresse und ein Kennwort
-const VER := "17"
+const VER := "18"
 var code := ""        # Raum-Code, wenn der Weg offen ist
 var stat := ""        # Stand fuer das Menue
 var online := false

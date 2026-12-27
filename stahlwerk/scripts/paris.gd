@@ -11,7 +11,23 @@ static func setup(S: Sites, w: World) -> void:
 	var a := Node3D.new(); a.transform = Sites.frame({"d": AX, "o": [-215.0, w.far_height(-215, -82), -82.0]}); S.add_child(a); _arc(a)
 	var o := Node3D.new(); o.position = Vector3(-1075, w.far_height(-1075, -505), -505); o.rotation.y = .32; S.add_child(o); _obelisk(o)
 	var e := Node3D.new(); e.position = Vector3(-3035, w.far_height(-3035, 280), 280); e.rotation.y = PI / 4; S.add_child(e); _eiffel(e)
+	_openair(S, w)
 	S.pos["paris"] = n.transform * Vector3(0, .1, 30); S.pos["term"] = n.transform * Vector3(15, .1, 31)
+## Ring unter freiem Himmel vor dem Eiffelturm: hier kann man jederzeit kaempfen
+static func _openair(S: Sites, w: World) -> void:
+	var p := Vector3(-3035, 0, 280) + Vector3(sin(PI / 4), 0, cos(PI / 4)) * 118.0; p.y = w.far_height(p.x, p.z); var n := Node3D.new(); n.position = p; n.rotation.y = PI / 4; S.add_child(n)
+	var b := MB.new(); b.box(Vector3(0, -.35, 0), Vector3(13, .9, 13), Color(.14, .14, .16), "mat"); Sites.fin(n, b)
+	var rn := Gear.part(n, "gym_ring", func(x): Gear.ring(x, 5.6, .55), [[Vector3(0, .287, 0), Vector3(6.8, .575, 6.8)]]); rn.position = Vector3(0, .1, 0); S.eiffel = {"c": n.transform * Vector3(0, .675, 0), "r": 2.75, "sq": true, "basis": n.transform.basis}
+	b = MB.new(); for q: float in [-1.0, 1.0]: for e: float in [-1.0, 1.0]:
+		b.rod(Vector3(q * 6, 0, e * 6), Vector3(q * 6, 6.5, e * 6), .09, Color(.2, .2, .22), 8, "metal"); b.rod(Vector3(q * 6, 6.5, -6), Vector3(q * 6, 6.5, 6), .07, Color(.2, .2, .22), 8, "metal"); b.rod(Vector3(-6, 6.5, e * 6), Vector3(6, 6.5, e * 6), .07, Color(.2, .2, .22), 8, "metal")
+	for i in 8: var x := -4.9 + (i % 4) * 3.26; var z := 6.0 if i < 4 else -6.0; b.cyl(Vector3(x, 6.1, z), .22, .3, Color(1, .96, .88), 12, "emit3")
+	for s in 4: for i in 3: # Tribuenen
+		var r := Basis(Vector3.UP, PI * .5 * s); if s == 0: continue
+		b.xf = Transform3D(r, r * Vector3(0, 0, 8.6 + i * .9)); b.box(Vector3(0, .22 + i * .4, 0), Vector3(12, .45 + i * .8, .9), Color(.30, .31, .34), "metal"); b.box(Vector3(0, .50 + i * .8, -.1), Vector3(11.8, .06, .4), Color(.55, .10, .10)); b.xf = Transform3D()
+	Sites.fin(n, b); for i in 14: var s := 1 + i % 3; var r := Basis(Vector3.UP, PI * .5 * s); Npc.make(n, "", Looks.rnd(700 + i, "npc"), r * Vector3(-4.8 + (i / 3) * 2.1, .1, 7.7), PI * .5 * s + PI, "look")
+	for q: float in [-4.0, 4.0]: Sites.lamp(n, Vector3(q, 6, 0), 2.6, 13, Color(1, .96, .9))
+	Sites.sign_(n, Vector3(0, 7.0, 6.1), "UFB PARIS OPEN AIR", .75, Color(1, .9, .6)); Npc.make(n, "Claire Dubois", Looks.mk(64, {"sex": 1.0, "outfit": "female_elegantsuit01", "hair": "bob01", "shoes": "shoes06", "skin": "young_caucasian_female"}), Vector3(4.6, .1, 7.6), 0, "idle", func(): Story.openair(), "Kampf ansetzen")
+	S.pos["eiffel"] = n.transform * Vector3(0, .2, 12)
 static func _pyr(n: Node3D, c: Vector3, B: float, H: float, k: int, gap: float) -> void:
 	var g := MB.new(); var f := MB.new(); var L := sqrt(B * B + H * H)
 	for s in 4:

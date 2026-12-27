@@ -137,10 +137,12 @@ func _coll(p: Vector3) -> void:
 ## Grundrisse der von Hand gebauten Haeuser: dort waechst kein Gras durch den Boden
 static var grund := {}
 static var grund_da := false
+static var _mx := Mutex.new() # wird auch aus Hintergrund-Threads gerufen
 static func im_haus(x: float, z: float) -> bool:
-	if G.world.region != "bb": return false
+	if not grund_da: _mx.lock(); _grund(); _mx.unlock()
+	return _drin(x, z)
+static func _grund() -> void:
 	if not grund_da:
-		grund_da = true
 		var l: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/bb/fass.json"))
 		if l is Array:
 			for q: Dictionary in l:
@@ -151,6 +153,9 @@ static func im_haus(x: float, z: float) -> bool:
 					var kk := Vector2i(i, j)
 					if not grund.has(kk): grund[kk] = []
 					grund[kk].append(pg)
+	grund_da = true
+static func _drin(x: float, z: float) -> bool:
+	if G.world.region != "bb": return false
 	for pg: PackedVector2Array in grund.get(Vector2i(floori(x / 64), floori(z / 64)), []):
 		if Geometry2D.is_point_in_polygon(Vector2(x, z), pg): return true
 	return false

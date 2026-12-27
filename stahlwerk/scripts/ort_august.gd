@@ -1,7 +1,7 @@
 class_name OrtAugust
 ## Augustaplatz: Brunnen, Augustasee, Uhr, Pflaster, Platanen, Goldenes Kreuz, Stahlbad, Kongresshaus, KVV-Pavillon.
 ## Umrisse aus OpenStreetMap, Hoehen aus LoD2, Aussehen nach freien Fotos (Wikimedia Commons).
-const HIDE := [114804488, 264005742, 240691500, 263137615]
+const HIDE := [89133278, 114804488, 264005742, 240691500, 263137615]
 const F1 := [Vector2(142.5, -3.9), Vector2(151.5, -8.1), Vector2(168.1, 23.3), Vector2(167.5, 26.1), Vector2(164.9, 27.5), Vector2(160.9, 27.8), Vector2(158.5, 26.5), Vector2(157.9, 24.1), Vector2(159.5, 21.6), Vector2(161.5, 20.1), Vector2(153.5, 5.0), Vector2(146.4, 7.8), Vector2(142.5, 6.6), Vector2(140.8, 2.9), Vector2(140.7, -1.4)]
 const LK := [Vector2(175.7, 42.7), Vector2(195.4, 84.7), Vector2(194.6, 88.3), Vector2(192.5, 90.8), Vector2(189.6, 93.7), Vector2(185.2, 98.8), Vector2(185.7, 104.7), Vector2(185.6, 108.2), Vector2(184.0, 111.0), Vector2(179.1, 114.5), Vector2(172.8, 114.8), Vector2(168.1, 111.8), Vector2(165.1, 107.8), Vector2(165.3, 92.5), Vector2(170.1, 91.9), Vector2(172.5, 91.5), Vector2(172.6, 89.4), Vector2(170.9, 86.3), Vector2(165.3, 86.4), Vector2(155.5, 86.7), Vector2(153.6, 82.9), Vector2(153.5, 75.4), Vector2(156.6, 72.0), Vector2(175.2, 70.7), Vector2(179.3, 68.6), Vector2(180.7, 65.1), Vector2(180.7, 60.7), Vector2(176.2, 50.3), Vector2(173.2, 51.2), Vector2(170.5, 50.4), Vector2(169.2, 48.5), Vector2(169.8, 45.6)]
 const P1 := [Vector2(133, -9), Vector2(149.5, -13.5), Vector2(152.5, -9.5), Vector2(169.8, 22.5), Vector2(171.5, 28.5), Vector2(165.5, 35), Vector2(157, 29.5), Vector2(150, 22), Vector2(141, 8), Vector2(136.5, 0)]
@@ -49,6 +49,8 @@ static func build(_S: Sites, n: Node3D) -> void:
 	await Engine.get_main_loop().process_frame
 	if not is_instance_valid(n): return
 	_kvv(n)
+	await OrtKirche.build(n)
+	if not is_instance_valid(n): return
 	await Engine.get_main_loop().process_frame
 	if not is_instance_valid(n): return
 	_hc.clear()

@@ -647,7 +647,7 @@ static func kassen(b: MB, n: Node3D, st: Stock) -> void:
 		Sites.sign_(n, Vector3(x + .3, 2.42, z - 1.365), str(i + 1), .26, DK, PI, false)
 		Sites._wall(n, Vector3(x, .5, z), Vector3(.76, 1.0, 2.84))
 		Sites._wall(n, Vector3(x + 1.43, .6, z - .05), Vector3(.26, 1.2, 2.5))
-	Sites.act(n, Vector3(5.2, 1.0, -3.15), Vector3(.9, 1.2, 2.8), "Bezahlen", func(): Story.pay_basket())
+	for i in 3: Sites.act(n, Vector3(1.6 + i * 3.6, 1.0, -3.15), Vector3(.9, 1.2, 2.8), "Bezahlen" if i == 1 else "Kasse %d" % (i + 1), func(): Story.kasse(i))
 	# Kassenschild
 	hang(b, n, 5.4, 2.95, -4.75, 5.2, "Kasse – bitte Trenner benutzen", true)
 

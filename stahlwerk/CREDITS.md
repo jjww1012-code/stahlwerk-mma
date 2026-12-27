@@ -185,3 +185,22 @@
 - ign_dtnom_nancy (IGN), Niels Elgaard Larsen | Licence Ouverte / Etalab 2.0
 
 Die 3D-Häuser sind nach diesen Fotos nachgebaut und vereinfacht. Teile, die auf Fotos unter CC BY-SA beruhen, stehen ebenfalls unter CC BY-SA 4.0.
+
+## Evangelische Stadtkirche (Augustaplatz), Vorlagen für das 3D-Modell (Wikimedia Commons)
+- Baden-Baden-Evangelische Stadtkirche-Ludwig-Wilhelm-Platz-01-2017-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Evangelische Stadtkirche-Ludwig-Wilhelm-Platz-02-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Evangelische Stadtkirche-Ludwig-Wilhelm-Platz-04-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Evangelische Stadtkirche-Ludwig-Wilhelm-Platz-06-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Evangelische Stadtkirche-Ludwig-Wilhelm-Platz-08-2018-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Evangelische Stadtkirche-Brenners Parkhotel-02-2018-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Evangelische Stadtkirche-Brenners Parkhotel-06-2018-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Evangelische Stadtkirche-Augustaplatz-10-Fontaene-2021-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Evangelische Stadtkirche-12-zum Chor-2019-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Evangelische Stadtkirche-08-Chor-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Evangelische Stadtkirche-59-zur Empore-2019-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Evangelische Stadtkirche-20-seitlich-2026-gje.jpg | Gerd Eichmann | CC BY 4.0
+- Baden-Baden-Evangelische Stadtkirche-66-Orgel-2019-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Baden-Baden-Evangelische Stadtkirche-18-Seite-2019-gje.jpg | Gerd Eichmann | CC BY-SA 4.0
+- Evangelische Stadtkirche Baden-Baden (1).JPG | Avi1111 dr. avishai teicher | CC BY-SA 4.0
+- Evangelische Stadtkirche Baden-Baden.JPG | Avi1111 dr. avishai teicher | CC BY-SA 4.0
+- Evangelische Stadtkirche - Baden - Baden - panoramio.jpg | Baden de | CC BY 3.0

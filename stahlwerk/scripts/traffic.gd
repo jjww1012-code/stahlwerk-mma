@@ -102,20 +102,33 @@ func _gap(d: Vector3, f: Vector3, look: float, ov: float) -> float:
 	var a := d.dot(f); if a < 1 or a > look or absf(d.y) > 4 or (d - f * a).length() > 1.7: return 99.0
 	return maxf(0, ov + (a - 7.0) * .8)
 # ---------------------------------------------------------------- Fussgaenger
+## echter Fahrzeugumriss statt Kreis um die Mitte: vorbeifahren ist kein Treffer
+static func _beruehrt(v: Vehicle, p: Vector3) -> bool:
+	var l := v.global_transform.affine_inverse() * p; var b: Vector3 = v.S.box; return absf(l.x) < b.x * .5 + .16 and absf(l.z) < b.z * .5 + .20 and absf(l.y) < 1.8
 func _newped(k: String, s: float) -> void:
 	var h := Human.new(); add_child(h); h.setup(Looks.rnd(rn.randi_range(1, 400), "npc"), {"layers": 6, "expr": false}); h.set_meta("k", k); h.set_meta("s", s); h.set_meta("d", 1 if rn.randf() < .5 else -1); h.set_meta("v", rn.randf_range(1.05, 1.6)); h.set_meta("side", (-1 if rn.randf() < .5 else 1)); h.set_meta("sd", rn.randi()); h._fist(.3); peds.append(h); _pedpos(h, true)
 func _pedpos(h: Human, hard := false) -> void:
 	var e: Dictionary = Roads.E.get(h.get_meta("k"), {}); if e.is_empty(): return
 	var a := Roads.at(e, h.get_meta("s")); var d: Vector3 = a[1]; var n := Vector3(-d.z, 0, d.x).normalized(); var off: float = h.get_meta("side") * ((e.w + 1.2) if e.drv else minf(e.w * .5, 1.0)); var p: Vector3 = a[0] + n * off; if e.l == 0: p.y = G.world.height(p.x, p.z)
-	if not hard and h.has_meta("dodge"): p += h.get_meta("dodge")
+	if not hard and h.has_meta("dodge"):
+		p += h.get_meta("dodge"); var bo: Vector3 = h.get_meta("dodge"); if bo.length() > .6: var bq := PhysicsRayQueryParameters3D.create(Vector3(p.x, h.global_position.y + 1.0, p.z), Vector3(p.x, h.global_position.y - 2.5, p.z), 1 | 4); var br := get_world_3d().direct_space_state.intersect_ray(bq); if br.size(): p.y = br.position.y
 	h.global_position = p if hard else Vector3(lerpf(h.global_position.x, p.x, .2), p.y, lerpf(h.global_position.z, p.z, .2)); d *= h.get_meta("d"); h.rotation.y = atan2(d.x, d.z) if hard else lerp_angle(h.rotation.y, atan2(d.x, d.z), .15)
 func _ped(h: Human, dt: float, pp: Vector3) -> void:
 	if h.ragdoll or not h.ready_: return
+	var sr: Street = G.main.street; if is_instance_valid(sr) and sr.busy(h): return
+	if h.has_meta("dodge"):
+		var dg: Vector3 = h.get_meta("dodge").move_toward(Vector3.ZERO, dt * 1.1); h.set_meta("dodge", dg); if dg == Vector3.ZERO: h.remove_meta("dodge")
 	var pv := Vector3.ZERO; var vh: Vehicle = G.player.veh as Vehicle if G.player.veh is Vehicle else null; if vh: pv = vh.velocity
 	var d := pp - h.global_position; var run := h.get_meta("run", 0.0) as float
-	if vh and d.length() < 2.1 and pv.length() > 5: Ragdoll.start(h, pv * .75 + Vector3(0, 2.0 + pv.length() * .10, 0), "chest", pv * 2); Sfx.at("hit2", h.global_position, 2); vh.v *= .86; G.main.wanted(1); get_tree().create_timer(14).timeout.connect(func(): if is_instance_valid(h): peds.erase(h); h.queue_free()); return
+	if vh and d.length() < 4 and is_instance_valid(sr) and _beruehrt(vh, h.global_position):
+		var tp := pv.length()
+		if tp > 1.0:
+			Sfx.at("hit2" if tp > 5 else "block", h.global_position, 2 if tp > 5 else -6); var f := (pv.normalized() + (-d.normalized() if d.length() > .1 else Vector3.ZERO) * .45).normalized()
+			if tp > 4.5: sr.st(h).v = pv * .55 + Vector3(0, 1.0 + tp * .09, 0); vh.v *= .90
+			sr.wound(h, "rumpf" if tp > 4.5 else "bein", "chest", clampf((tp - 3.0) * 6.5, 2, 130), f, "auto" if tp > 4.5 else "schubs"); if tp > 4.5: G.main.wanted(1)
+			return
 	if vh and d.length() < 13 and pv.length() > 9 and pv.normalized().dot(-d.normalized()) > .8: run = 3.0
-	run = maxf(0, run - dt); h.set_meta("run", run); var sp: float = h.get_meta("v") * (2.6 if run > 0 else 1.0); if d.length() < 1.3 and not vh: sp = 0
+	run = maxf(0, run - dt); h.set_meta("run", run); var sp: float = h.get_meta("v") * (2.6 if run > 0 else 1.0) * (sr.limp(h) if is_instance_valid(sr) else 1.0); if d.length() < 1.0 and not vh and run <= 0: sp = 0
 	var e: Dictionary = Roads.E.get(h.get_meta("k"), {}); if e.is_empty(): return
 	var s: float = h.get_meta("s") + sp * dt * h.get_meta("d"); if s < 0 or s > e.len: h.set_meta("d", -h.get_meta("d")); s = clampf(s, 0, e.len)
 	h.set_meta("s", s); h.loco(sp); _pedpos(h)

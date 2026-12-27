@@ -120,3 +120,4 @@ func _process(dt: float) -> void:
 	cam.global_position = t.origin + o * hd; cam.global_basis = o * Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, pitch); cam.fov = lerpf(cam.fov, 76.0 + b * 4.0 + fov_add, minf(1, dt * 6)); if shake > 0: cam.rotate_object_local(Vector3.RIGHT, sin(Time.get_ticks_msec() * .06) * shake * .05); cam.rotate_object_local(Vector3.BACK, cos(Time.get_ticks_msec() * .05) * shake * .05)
 	if third: cam.global_position += cam.global_basis * Vector3(.35, .1, 2.6)
 	_haltung(dt)
+	if is_instance_valid(G.main.street): G.main.street.arms(hum, t.origin + o * hd, o * Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, pitch))

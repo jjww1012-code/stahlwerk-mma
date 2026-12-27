@@ -64,7 +64,9 @@ func arch_wall(x0: float, x1: float, y0: float, y1: float, z: float, r: float, s
 		if i == seg - 1: tri(q, Vector3(x1, spring, z), tq, col, m)
 		quad(p, q, tq, tp, col, m); quad(q, p, p - Vector3(0, 0, dep), q - Vector3(0, 0, dep), col.darkened(.2), m)
 static var mats := {}
-static func mat(n: String) -> Material:
+static var _mx := Mutex.new() # wird auch aus Hintergrund-Threads gerufen
+static func mat(n: String) -> Material: _mx.lock(); var m := _mat(n); _mx.unlock(); return m
+static func _mat(n: String) -> Material:
 	if mats.has(n): return mats[n]
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true; m.roughness = .75
 	var nz: Texture2D = World.load_tex("res://assets/noise.png")
@@ -81,6 +83,7 @@ static func mat(n: String) -> Material:
 		"two": m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		"leather": m.roughness = .42; m.metallic_specular = .5
 		"water": return _shader("water")
+		"kglas": return _shader("kglas")
 		"stone", "wood", "tile", "floor", "carpet", "plaster", "brick", "mat":
 			var s := ShaderMaterial.new(); s.shader = load("res://shaders/surf.gdshader"); s.set_shader_parameter("nz", nz); s.set_shader_parameter("kind", ["stone", "wood", "tile", "floor", "carpet", "plaster", "brick", "mat"].find(n)); mats[n] = s; return s
 	mats[n] = m; return m

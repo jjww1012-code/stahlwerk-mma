@@ -36,11 +36,23 @@ func _chirp(t: float, c: Array) -> float:
 			var u: float = t - q[0] - k * q[2] * 1.4
 			if u > 0 and u < q[2]: x += sin(TAU * (q[1] + q[3] * sin(PI * u / q[2])) * u) * sin(PI * u / q[2])
 	return x
+## Stimme: Stimmband-Saegezahn durch Formantfilter (Schreie, Schmerzlaute)
+func _stimme(f0: float, len: float, form: Array, hoch: float, rau: float, seed_: int) -> AudioStreamWAV:
+	var r := RandomNumberGenerator.new(); r.seed = seed_; var n := int(len * R); var b := PackedByteArray(); b.resize(n * 2); var ph := 0.0; var y := []; for q in form: y.append([0.0, 0.0])
+	var o := PackedFloat32Array(); o.resize(n); var mx := .001; var ji := 0.0
+	for i in n:
+		var t := float(i) / R; var u := t / len; ji = lerpf(ji, r.randf() * 2 - 1, .01); var f := f0 * (1.0 + hoch * sin(PI * minf(1, u * 1.25)) - .22 * u * u) * (1.0 + .018 * sin(TAU * 7.5 * t) + ji * rau * .5); ph = fmod(ph + f / R, 1.0)
+		var x := (1.0 - 2.0 * ph) * .6 + (r.randf() * 2 - 1) * (.10 + rau * .5); var a := 0.0
+		for k in form.size():
+			var q: Array = form[k]; var rr := exp(-PI * q[1] / R); var v: float = x * (1 - rr) + 2 * rr * cos(TAU * q[0] / R) * y[k][0] - rr * rr * y[k][1]; y[k][1] = y[k][0]; y[k][0] = v; a += v * q[2]
+		o[i] = a * minf(1, t * 28) * pow(maxf(0, 1 - u), .55); mx = maxf(mx, absf(o[i]))
+	for i in n: b.encode_s16(i * 2, int(clampf(o[i] / mx * 1.25, -.95, .95) * 32000))
+	var w := AudioStreamWAV.new(); w.format = AudioStreamWAV.FORMAT_16_BITS; w.mix_rate = R; w.data = b; return w
 func _gen() -> void:
 	var r := RandomNumberGenerator.new(); var lp := [0.0, 0.0, 0.0]; var ns := func() -> float: return r.randf() * 2 - 1
 	var low := func(k: int, a: float) -> float: lp[k] += (r.randf() * 2 - 1 - lp[k]) * a; return lp[k]
 	var o := {}
-	o["ui"] = _wav(.05, func(t): return sin(t * 5200) * exp(-t * 90) * .3); s = o.duplicate()
+	o["ui"] = _wav(.05, func(t): return sin(t * 5200) * exp(-t * 90) * .3); var erst := o.duplicate(); (func(): s = erst).call_deferred()
 	o["hit"] = _wav(.28, func(t): return sin(TAU * (95 - 130 * t) * t) * exp(-t * 22) * .9 + low.call(0, .35) * exp(-t * 38) * 1.4)
 	o["hit2"] = _wav(.35, func(t): return sin(TAU * (70 - 70 * t) * t) * exp(-t * 14) + low.call(0, .5) * exp(-t * 30) * 1.6)
 	o["slap"] = _wav(.2, func(t): return ns.call() * exp(-t * 60) * .9 + sin(TAU * 160 * t) * exp(-t * 30) * .6)
@@ -55,7 +67,11 @@ func _gen() -> void:
 	o["pop"] = _wav(.08, func(t): return sin(TAU * (600 + 2000 * t) * t) * exp(-t * 40) * .4)
 	o["crash"] = _wav(.7, func(t): return ns.call() * exp(-t * 9) * .7 + sin(TAU * 90 * t) * exp(-t * 11) + sin(TAU * 740 * t) * exp(-t * 16) * .2)
 	o["horn"] = _wav(.55, func(t): return (sin(TAU * 420 * t) + sin(TAU * 525 * t) + .5 * sin(TAU * 840 * t)) * .22 * minf(1, t * 60) * minf(1, (.55 - t) * 30))
+	var kl := [0.0]; o["knall"] = _wav(2.2, func(t): kl[0] += ((ns.call()) - kl[0]) * (.30 * exp(-t * 2.2) + .03); return clampf(kl[0] * 5.0 * exp(-t * 2.4) + sin(TAU * (34 + 40 * exp(-t * 9)) * t) * exp(-t * 3.2) * .9, -1, 1))
 	o["gun"] = _wav(.25, func(t): return ns.call() * exp(-t * 22))
+	for i in 3: # Schreie und Schmerzlaute, Maenner und Frauen
+		o["schreiM%d" % i] = _stimme([300.0, 255.0, 345.0][i], [.95, 1.25, .75][i], [[780, 110, 1.0], [1180, 120, .8], [2600, 200, .5], [3500, 300, .25]], .34, .16, 31 + i); o["schreiW%d" % i] = _stimme([560.0, 640.0, 500.0][i], [1.05, .8, 1.35][i], [[950, 130, 1.0], [1500, 150, .8], [3000, 240, .6], [4100, 350, .3]], .42, .10, 41 + i)
+		o["auM%d" % i] = _stimme([170.0, 145.0, 195.0][i], [.30, .38, .24][i], [[620, 110, 1.0], [1050, 130, .7], [2450, 220, .25]], .12, .30, 51 + i); o["auW%d" % i] = _stimme([290.0, 330.0, 265.0][i], [.28, .24, .36][i], [[760, 120, 1.0], [1300, 150, .7], [2800, 240, .3]], .18, .22, 61 + i)
 	# Schleifen
 	o["car"] = _wav(1.0, func(t): return _h(t, 40, [[1, .8], [2, 1.0], [3, .45], [4, .6], [6, .35], [8, .2]], .5, 20) * .22 * (1 + .25 * sin(TAU * 20 * t)), true)
 	o["bike"] = _wav(1.0, func(t): return _h(t, 60, [[1, .5], [2, 1.0], [4, .8], [5, .3], [6, .5], [8, .4], [12, .2]], .7, 60) * .2, true)

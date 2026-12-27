@@ -120,9 +120,12 @@ func _physics_process(dt: float) -> void:
 		else: a -= 4.0 * brk; if v < -9: a = maxf(a, 0)
 		if hb: a -= signf(v) * minf(absf(v) / maxf(dt, .001), 6.5)
 		a -= v * absf(v) * S.pw / pow(S.vm, 3) * .92 + v * .02 + signf(v) * .12 * (1.0 if thr == 0 else 0.0)
-	var slope := -(global_basis.z.y) * 9.8; v += (a + (slope if grounded else 0.0)) * dt; if thr == 0 and brk == 0 and absf(v) < .25 or not drv and not ai.is_valid() and absf(v) < .4: v = 0
+	var slope := -(global_basis.z.y) * 9.8; if thr > .1 and slope * signf(thr) < 0 and grounded: slope *= .45; if absf(v) < 16: a += 2.2 * thr # Berge hoch: genug Kraft statt liegen bleiben
+	v += (a + (slope if grounded else 0.0)) * dt; if thr == 0 and brk == 0 and absf(v) < .25 or not drv and not ai.is_valid() and absf(v) < .4: v = 0
 	# Quer: beim Drehen bleibt der Schwung, Reifen bauen ihn ab
-	var tot := Vector2(v, vl).rotated(-r * dt); v = tot.x; vl = tot.y; if grounded: vl = move_toward(vl, 0, g * dt * (1.0 if absf(vl) < 2.5 else .72)); if S.bike: vl = lerpf(vl, 0, minf(1, dt * 8))
+	var tot := Vector2(v, vl).rotated(-r * dt); v = tot.x; vl = tot.y; if grounded: vl = move_toward(vl, 0, g * dt * (1.0 if absf(vl) < 2.5 else (.42 if thr > .3 and absf(sin_) > .3 else .72))); if S.bike: vl = lerpf(vl, 0, minf(1, dt * 8))
+	elif grounded and not hb and absf(vl) > .8 and v > 5: # aus dem Drift richtet sich der Wagen selbst wieder in Fahrtrichtung aus
+		var ra := clampf(atan2(vl, v), -.9, .9) * minf(1, dt * (2.6 if absf(sin_) < .2 else .9)); yaw += ra; var t2 := Vector2(v, vl).rotated(-ra); v = t2.x; vl = t2.y
 	_wheelie(dt)
 	# Boden
 	var b := Basis(Vector3.UP, yaw); var f := b.z; var L: float = S.L / 2; var hit := []; var n := Vector3.ZERO

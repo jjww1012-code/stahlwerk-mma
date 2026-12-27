@@ -16,6 +16,7 @@ var load_l: Label
 var _st := 0.0
 var vehs := {}
 var theft: Theft
+var street: Street
 var cre: Creator
 func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--server"):
@@ -58,7 +59,7 @@ func to_title(save := true) -> void:
 	var v := VBoxContainer.new(); v.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE); v.offset_left = 90; v.offset_right = 540; v.alignment = BoxContainer.ALIGNMENT_CENTER; title.add_child(v); var l := Kit.lab("STAHLWERK", 104, Kit.PAPER, true); l.add_theme_constant_override("line_spacing", -20); v.add_child(l); v.add_child(Kit.lab("Kämpfer aus Baden-Baden", 26, Kit.RED.lightened(.2), true)); var s := Control.new(); s.custom_minimum_size.y = 34; v.add_child(s)
 	var last := -1; var lt := ""; for i in 5: var p := G.peek(i); if p.size() and p.get("when", "") > lt: lt = p.when; last = i
 	if last >= 0: var p := G.peek(last); v.add_child(Kit.btn("Weiter   %s, Tag %d" % [p.look.get("name", ""), p.day], _load.bind(last), 24))
-	for q in [["Neues Spiel", _slots.bind(true)], ["Laden", _slots.bind(false)], ["Mitspielen (Multiplayer)", func(): _hide(); ui.net(_show)], ["Einstellungen", func(): _hide(); ui.settings(_show)], ["Steuerung", func(): _hide(); ui.keys(_show)], ["Beenden", func(): get_tree().quit()]]: v.add_child(Kit.btn(q[0], q[1], 24))
+	for q in [["Neues Spiel", _slots.bind(true)], ["Laden", _slots.bind(false)], ["Mitspielen (Multiplayer)", func(): _hide(); ui.net(_show)], ["Einstellungen", func(): _hide(); ui.settings(_show)], ["Steuerung", func(): _hide(); ui.keys(_show)], ["Beenden", func(): G.ende()]]: v.add_child(Kit.btn(q[0], q[1], 24))
 	Sfx.ambient("beat", -16)
 func _hide() -> void: title.visible = false
 func _show() -> void: ui.close(); title.visible = true
@@ -72,9 +73,9 @@ func _create(i: int) -> void:
 	ui.close(); _hide(); var c = Creator.new(); cre = c; ui.add_child(c); c.start({"name": ""}, func(a): c.queue_free(); G.new_game(a, i); _begin(true), func(): c.queue_free(); _show())
 func _load(i: int) -> void: if G.load_slot(i): ui.close(); _begin(false)
 func _clean() -> void:
-	for x in [fight_n, police, theft, traffic, people, G.player]: if is_instance_valid(x): x.queue_free()
+	for x in [fight_n, police, theft, street, traffic, people, G.player]: if is_instance_valid(x): x.queue_free()
 	for k in vehs: if is_instance_valid(vehs[k]): vehs[k].queue_free()
-	fight_n = null; police = null; theft = null; traffic = null; people = null; G.player = null; vehs = {}; busy = false
+	fight_n = null; police = null; theft = null; street = null; traffic = null; people = null; G.player = null; vehs = {}; busy = false
 # ---- Spielstart
 func _begin(neu: bool) -> void:
 	if title: title.queue_free(); title = null
@@ -87,7 +88,7 @@ func _ready_world() -> void:
 	while (not world.ready_near or world._t > .3) and t < 40: await get_tree().process_frame; t += get_process_delta_time()
 	for i in 6: await get_tree().physics_frame
 func spawn() -> void:
-	traffic = Traffic.new(); add_child(traffic); police = Police.new(); add_child(police); theft = Theft.new(); add_child(theft); park()
+	traffic = Traffic.new(); add_child(traffic); police = Police.new(); add_child(police); theft = Theft.new(); add_child(theft); street = Street.new(); add_child(street); street.add_child(Freunde.new()); park()
 const VCOL := {"car": Color(.62, .015, .012), "car2": Color(.05, .05, .06), "bike": Color(.02, .10, .55), "scooter": Color(.35, .62, .55)}
 ## eigene Fahrzeuge vor die Wohnung oder an den letzten Platz stellen
 func park() -> void:
@@ -106,6 +107,11 @@ func _slot(p: Vector3, i: int) -> Transform3D:
 func bring(k: String) -> void:
 	if not vehs.has(k) or not is_instance_valid(vehs[k]): park(); return
 	var t := _slot(G.player.global_position, ["bike", "scooter", "car", "car2"].find(k)); var v: Vehicle = vehs[k]; v.v = 0; v.vl = 0; v.yaw = t.basis.get_euler().y; v.global_position = t.origin + Vector3(0, .4, 0); v.asleep = 0; v.hp = 100; v.reset_physics_interpolation(); G.toast.emit("%s steht am Straßenrand" % v.S.n)
+var zeitlupe := false
+func zeit() -> void:
+	if fight_on() or Net.on: return
+	zeitlupe = not zeitlupe; Engine.time_scale = .3 if zeitlupe else 1.0; G.toast.emit("Zeitlupe an" if zeitlupe else "Zeitlupe aus")
+func fight_on() -> bool: return G.player == null or G.player.mode == "off"
 func wanted(n: int) -> void: if police and world.region == "bb": police.add(n)
 func travel(p: Vector3) -> void:
 	ui.fade(func():
@@ -138,7 +144,7 @@ func fight(o: Dictionary) -> void:
 	busy = true; if G.player.veh: G.player.veh.exit()
 	await ui.fade_to(1.0); var pl: String = o.get("place", "gym")
 	if pl == "gym" and sites.gymring.is_empty() or pl != "gym": var t: Vector3 = sites.pos.get(pl, G.player.global_position); G.player.mode = "off"; G.player.global_position = t + Vector3(0, 1, 0); await _ready_world()
-	var a: Dictionary = sites.gymring if pl == "gym" else sites.arena
+	var a: Dictionary = sites.gymring if pl == "gym" else (sites.eiffel if pl == "eiffel" else sites.arena)
 	if a.is_empty(): busy = false; G.player.mode = "walk"; await ui.fade_to(0.0); G.toast.emit("Der Kampfort ist noch nicht geladen"); return
 	var f := Fight.new(); fight_n = f; f.top_level = true; add_child(f); f.start(o, a); await ui.fade_to(0.0)
 ## Rennen gegen Pedro auf dem Roller
@@ -175,9 +181,9 @@ func fly(r: String) -> void:
 	if busy or (fight_n and is_instance_valid(fight_n)): return
 	busy = true; ui.close(); if G.player.veh: G.player.veh.exit()
 	G.save(true); await ui.fade_to(1.0); ui.hud.visible = false; G.player.mode = "off"
-	for x in [police, theft, traffic]: if is_instance_valid(x): x.queue_free()
+	for x in [police, theft, street, traffic]: if is_instance_valid(x): x.queue_free()
 	for k in vehs: if is_instance_valid(vehs[k]): vehs[k].queue_free()
-	vehs = {}; police = null; theft = null; traffic = null
+	vehs = {}; police = null; theft = null; street = null; traffic = null
 	var fl := Flieger.plane(); add_child(fl); var kab := Flieger.cabin(); add_child(kab); kab.visible = false; var cl: Node3D = null; var tx := Kit.lab("Air Baden   %s" % ("Baden-Baden nach Paris" if r == "paris" else "Paris nach Baden-Baden"), 34, Kit.PAPER, true); tx.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT); tx.position += Vector2(70, -90); ui.add_child(tx)
 	tcam.make_current(); Sfx.ambient("wind", -14); cl = _sky_clouds(cl); _plane(fl, 0.0); ui.fade_to(0.0); var t := 0.0
 	while t < 5.0: t += get_process_delta_time(); _plane(fl, t); await get_tree().process_frame

@@ -306,7 +306,7 @@ func calm(b: bool) -> void:
 	for k in chunks:
 		var q: Chunk = chunks[k]
 		if not q.node: continue
-		var f = q.nn.get_meta("fac", null) if is_instance_valid(q.nn) else null
+		var f = q.nn.get_meta("fac") if is_instance_valid(q.nn) and q.nn.has_meta("fac") else null
 		if f and is_instance_valid(f): f.visible = not b; q.bmi.set_instance_shader_parameter("d3", 0.0 if b else 1.0)
 		for z in [q.node, q.nn]:
 			if is_instance_valid(z): for c in z.get_children(): if c is MultiMeshInstance3D: c.visible = not b

@@ -18,9 +18,13 @@ func _ready() -> void:
 	S = NEW.duplicate(true)
 	process_mode = Node.PROCESS_MODE_ALWAYS; get_tree().auto_accept_quit = false; _input_map(); load_cfg()
 func _notification(w: int) -> void:
-	if w == NOTIFICATION_WM_CLOSE_REQUEST: save(true); get_tree().quit()
+	if w == NOTIFICATION_WM_CLOSE_REQUEST: save(true); ende()
+## Speichern ist erledigt: Verbindung schliessen und das Programm direkt beenden (das normale Aufraeumen der Engine stuerzte auf dem Mac jedes Mal ab)
+func ende() -> void:
+	Net.stop(); if Net._th and Net._th.is_started(): Net._th.wait_to_finish()
+	OS.kill(OS.get_process_id())
 func _input_map() -> void:
-	var K := {"fwd": [KEY_W, KEY_UP], "back": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "sprint": [KEY_SHIFT], "jump": [KEY_SPACE], "duck": [KEY_CTRL, KEY_C], "use": [KEY_E], "veh": [KEY_F], "map": [KEY_M], "phone": [KEY_TAB], "pause": [KEY_ESCAPE], "kickL": [KEY_Q], "kickR": [KEY_E], "grap": [KEY_F], "horn": [KEY_H], "cam": [KEY_V], "light": [KEY_L], "special": [KEY_R], "inv": [KEY_I], "cheat": [KEY_K], "chat": [KEY_T], "wheelie": [KEY_CTRL], "consume1": [KEY_1], "consume2": [KEY_2], "consume3": [KEY_3]}
+	var K := {"fwd": [KEY_W, KEY_UP], "back": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "sprint": [KEY_SHIFT], "jump": [KEY_SPACE], "duck": [KEY_CTRL, KEY_C], "use": [KEY_E], "veh": [KEY_F], "map": [KEY_M], "phone": [KEY_TAB], "pause": [KEY_ESCAPE], "kickL": [KEY_Q], "kickR": [KEY_E], "grap": [KEY_F], "horn": [KEY_H], "cam": [KEY_V], "light": [KEY_L], "special": [KEY_R], "inv": [KEY_I], "cheat": [KEY_K], "chat": [KEY_T], "wheelie": [KEY_CTRL], "zeit": [KEY_Y], "consume1": [KEY_1], "consume2": [KEY_2], "consume3": [KEY_3]}
 	for a in K:
 		InputMap.add_action(a, .3); for k in K[a]: var e := InputEventKey.new(); e.physical_keycode = k; InputMap.action_add_event(a, e)
 	for m in [["hitL", MOUSE_BUTTON_LEFT], ["hitR", MOUSE_BUTTON_RIGHT], ["block", MOUSE_BUTTON_MIDDLE]]:

@@ -2,7 +2,9 @@ class_name Garten
 ## Hecken in den Wohngebieten. Daten "hk" in n_*.bin: x, z, Richtung, Laenge, Hoehe
 static var netz: ArrayMesh
 static var stoff: ShaderMaterial
-static func _bau() -> void:
+static var _mx := Mutex.new() # wird aus mehreren Hintergrund-Threads gerufen
+static func _bau() -> void: _mx.lock(); _bau_neu(); _mx.unlock()
+static func _bau_neu() -> void:
 	if netz: return
 	var nt := NoiseTexture2D.new()
 	var fn := FastNoiseLite.new()

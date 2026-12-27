@@ -2,7 +2,9 @@ class_name Props
 ## Stadtmoebel: Laternen, Baenke, Haltestellen, geparkte Autos ... als MultiMesh pro Stueck
 static var cache := {}
 const CARC := [Color(.75, .76, .78), Color(.06, .06, .07), Color(.30, .31, .33), Color(.88, .88, .86), Color(.10, .16, .30), Color(.42, .05, .05), Color(.20, .24, .22), Color(.45, .40, .33)]
-static func mesh(t: int) -> ArrayMesh:
+static var _mx := Mutex.new() # wird auch aus Hintergrund-Threads gerufen
+static func mesh(t: int) -> ArrayMesh: _mx.lock(); var m := _mesh(t); _mx.unlock(); return m
+static func _mesh(t: int) -> ArrayMesh:
 	if cache.has(t): return cache[t]
 	var b := MB.new(); var dk := Color(.07, .08, .08); var wood := Color(.42, .27, .15)
 	match t:

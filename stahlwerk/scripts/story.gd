@@ -2,7 +2,7 @@ class_name Story
 ## Karriere, Gespraeche, Laeden, Training
 ## [Name, Kampfname, Saat, Stil, Staerke 0-100, Ort, Boerse]
 const ROSTER := [["Kevin Brandl", "Der Praktikant", 1001, "box", 9, "gym", 150], ["Murat Eisen", "Hammer von Haueneberstein", 1002, "box", 14, "gym", 250], ["Toni Ferguzzon", "El Kuckuck", 1003, "kick", 20, "gym", 420], ["Max Hollowey", "Der Gesegnete", 1004, "box", 27, "fsh", 1500], ["Dustin Poirée", "Der Diamant", 1005, "box", 34, "fsh", 3200], ["Naid Diaß", "Stockton-Schelle", 1006, "box", 40, "fsh", 5500], ["Charly Olivera", "Do Schwarzwald", 1007, "grap", 47, "fsh", 9000], ["Cyril Gahn", "Bon Garçon", 1008, "kick", 54, "paris", 26000], ["Israel Adesanje", "Der letzte Stilbieger", 1009, "kick", 60, "fsh", 38000], ["Alex Pereiro", "Steinhand", 1010, "kick", 67, "fsh", 60000], ["Conner McGregger", "Der Berüchtigte", 1011, "box", 73, "paris", 120000], ["Kabib Nurmagomedoff", "Der Adler", 1012, "grap", 81, "fsh", 200000], ["Jon Jonas", "Knochen", 1013, "mma", 89, "fsh", 400000]]
-const HOMES := {"loft": ["Loft Sophienstraße 4", 45000.0], "villa": ["Villa Lichtentaler Allee 1", 350000.0]}
+const HOMES := {"loft": ["Loft Sophienstraße 4", 45000.0], "villa": ["Villa Lichtentaler Allee 1", 350000.0], "victoria": ["Haus Victoria am Leopoldsplatz", 180000.0]}
 const CATS := {"Obst & Gemüse": ["Banane", "Apfel", "Salat"], "Brot & Backwaren": ["Vollkornbrot", "Brezel"], "Grundnahrung": ["Reis", "Nudeln", "Eier (10er)"], "Süßes & Snacks": ["Schokolade", "Chips", "Protein-Riegel"], "Fertiggerichte": ["Tiefkühlpizza"], "Getränke": ["Wasser", "Apfelschorle", "Iso-Drink", "Cola", "Energy-Drink"], "Frisches": ["Milch", "Magerquark", "Hähnchenbrust"]}
 static var basket := {}
 static func st() -> int: return int(G.S.q.get("stage", 0))
@@ -54,7 +54,7 @@ static func talk(who: String) -> void:
 			say("Bomsch", j[n % j.size()], [["Eine Currywurst, bitte (4,50 €)", func(): _eat(4.5, "Currywurst", {"f": 38, "e": 5, "c": -.4})], ["Kannst du mir was leihen?", func(): _lend()], bye("Mach's gut, Bomsch")])
 		"Kassierer":
 			if basket.size(): pay_basket(); return
-			say("Netto-Kassierer", ["Sammeln Sie Punkte? Nein? Schade.", "Kasse drei macht nicht auf. Kasse drei macht nie auf.", "Sie sind doch der aus dem Käfig! Der Bon bleibt trotzdem hier.", "Piep. Piep. Piep. Manchmal träume ich davon."][n % 4], [["Gibt's hier einen Job?", func(): _job("Netto-Kassierer", "Regale einräumen, drei Stunden, 39 €. Interesse?", 39, 3)], bye("Schönen Tag noch")])
+			say("Netto-Kassierer", ["Sammeln Sie Punkte? Nein? Schade.", "Kasse drei macht nicht auf. Kasse drei macht nie auf.", "Sie sind doch der aus dem Käfig! Der Bon bleibt trotzdem hier.", "Piep. Piep. Piep. Manchmal träume ich davon."][n % 4], [["Gibt's hier einen Job?", func(): _job("Netto-Kassierer", "Regale einräumen, drei Stunden, 39 €. Interesse?", 39, 3)], ["Überfall! Kasse her!", func(): ueberfall()], bye("Schönen Tag noch")])
 		"Manager":
 			if G.S.w < 3: say("Viktor Lang", "Viktor Lang, Manager. Ich vertrete Gewinner. Komm wieder, wenn du drei Siege hast.", [bye("Wir sehen uns")]); return
 			if not G.S.q.has("mgr"): say("Viktor Lang", "%d Siege! Du brauchst jemanden, der verhandelt. Ich nehme 10 Prozent, dafür bekommst du 35 Prozent mehr Börse und Kämpfe im Ausland." % G.S.w, [["Deal, Viktor.", func(): G.S.q.mgr = 1; G.toast.emit("Viktor Lang ist jetzt dein Manager"); G.ui.close()], bye("Ich überleg's mir")]); return
@@ -77,8 +77,46 @@ static func shelf(cat: String) -> void:
 	for n in CATS[cat]:
 		var it: Dictionary = G.ITEMS[n]; var e := []
 		for q in [["f", "Essen"], ["d", "Trinken"], ["e", "Energie"]]: if it.get(q[0], 0) > 0: e.append("%s +%d" % [q[1], it[q[0]]])
-		l.append(["%s   (%s)%s" % [n, ", ".join(e), "   im Korb: %d" % basket[n] if basket.has(n) else ""], G.eur(it.p), func(): basket[n] = basket.get(n, 0) + 1; Sfx.play("pop"); shelf(cat)])
-	G.ui.list(cat, "Im Korb: %s. Bezahlt wird an der Kasse." % G.eur(total()), l)
+		l.append(["%s   (%s)%s" % [n, ", ".join(e), "   im Korb: %d" % basket[n] if basket.has(n) else ""], G.eur(it.p), func(): _greif(n, cat)])
+	l.push_front(["Heimlich einstecken: %s" % ("AN" if heimlich else "AUS"), "%d Leute schauen gerade her" % zeugen().size() if heimlich else "", func(): heimlich = not heimlich; shelf(cat)])
+	G.ui.list(cat, "Was du nimmst, geht direkt in die Jacke. Warte, bis keiner herschaut." if heimlich else "Im Korb: %s. Bezahlt wird an der Kasse." % G.eur(total()), l)
+# ---- heimlich klauen und ausrauben
+static var heimlich := false
+static var raub := 0.0          # > 0: Ueberfall laeuft, Sekunden bis die Polizei kommt
+static var leer := {}
+## wer den Spieler gerade wirklich sehen kann: Blickrichtung, Abstand und keine Regale dazwischen
+static func zeugen() -> Array:
+	var o := []; if not G.main.street: return o
+	var p: Vector3 = G.player.global_position + Vector3(0, 1.1, 0)
+	for h in G.main.street.people():
+		if not is_instance_valid(h) or G.main.street.busy(h): continue
+		var e: Vector3 = h.global_position + Vector3(0, 1.55, 0); var d := p - e; var L := d.length(); if L > 11.0 or L < .1: continue
+		var v: Vector3 = h.global_basis.z; if Vector2(v.x, v.z).normalized().dot(Vector2(d.x, d.z).normalized()) < .35: continue
+		var q := PhysicsRayQueryParameters3D.create(e, p, 1); if G.player.get_world_3d().direct_space_state.intersect_ray(q).is_empty(): o.append(h)
+	return o
+static func _greif(n: String, cat: String) -> void:
+	if not heimlich: basket[n] = basket.get(n, 0) + 1; Sfx.play("pop"); shelf(cat); return
+	var z := zeugen(); G.S.inv[n] = G.S.inv.get(n, 0) + 1; G.changed.emit(); Sfx.play("pop", -12)
+	if z.is_empty(): G.toast.emit("Eingesteckt. Keiner hat was gesehen."); shelf(cat); return
+	var preis: float = G.ITEMS[n].p; G.main.street.laut(z[0], "au"); heimlich = false
+	say("Netto-Kassierer", "HEY! Das hab ich gesehen! Jacke auf, sofort!", [["Sorry, ich bezahl's (doppelt: %s)" % G.eur(preis * 2), func(): _buy(preis * 2, "Netto, erwischt", func(): pass)], ["Zurücklegen", _zurueck.bind(n)], ["Abhauen!", func(): G.ui.close(); G.main.wanted(1)]])
+static func _zurueck(n: String) -> void:
+	G.S.inv[n] -= 1
+	if G.S.inv[n] <= 0: G.S.inv.erase(n)
+	G.changed.emit(); G.ui.close()
+static func ueberfall() -> void:
+	G.ui.close(); var w: String = G.main.street.cur
+	if int(G.S.q.get("raub", -9)) == int(G.S.day): say("Netto-Kassierer", "Schon wieder du? Die Kasse ist leer, du hast sie heute doch schon ausgeräumt!", [bye("Stimmt")]); return
+	if w == "faust" and G.S.str < 35: say("Netto-Kassierer", "Mit den Ärmchen? Junge, geh trainieren. Ich hab den Alarm schon gedrückt.", [["Mist.", func(): G.ui.close(); G.main.wanted(1)]]); return
+	G.S.q.raub = int(G.S.day); raub = 25.0 if w != "faust" else 14.0; leer.clear(); G.main.street.alarm(G.player.global_position, 22.0); Sfx.play("horn", -8)
+	say("Netto-Kassierer", "Okay, okay! Nicht schießen! Nimm alles, die Kassen sind offen!" if w in ["pistole", "flinte", "gewehr"] else "Ist ja gut! Tu mir nichts! Die Kassen sind offen!", [["Hände hoch und keiner bewegt sich!", func(): G.ui.close(); G.toast.emit("Räum die drei Kassen aus, bevor die Polizei kommt!")]])
+static func kasse(i: int) -> void:
+	if raub <= 0 and leer.is_empty():
+		if i == 1: pay_basket()
+		else: say("Kasse %d" % (i + 1), "Diese Kasse ist zu.", [["Kasse aufbrechen (Überfall)", func(): ueberfall()], bye("Dann halt nicht")])
+		return
+	if leer.has(i): G.toast.emit("Die Kasse ist leer."); return
+	leer[i] = 1; var m := roundf(randf_range(90, 310)); G.earn(m, "aus Kasse %d" % (i + 1)); Sfx.play("coin"); if leer.size() == 3: G.toast.emit("Alle Kassen leer. Raus hier!")
 static func total() -> float:
 	var s := 0.0; for n in basket: s += G.ITEMS[n].p * basket[n]
 	return s
@@ -96,6 +134,9 @@ static func _outside() -> bool:
 			return absf(p.x) > 24.0 or p.z > 8.0 or p.z < -20.0
 	return false
 static func tick() -> void:
+	if raub > 0:
+		raub -= G.main.get_process_delta_time()
+		if raub <= 0: raub = 0; G.main.wanted(3); G.toast.emit("Die Polizei steht gleich vor dem Netto!")
 	# Ladendiebstahl
 	if basket.size() and G.world.region == "bb" and G.main.sites.pos.has("netto") and _outside(): _take(); G.toast.emit("Ladendiebstahl! Die Polizei ist unterwegs."); G.main.wanted(1)
 static func buy_home(k: String) -> void:
@@ -119,6 +160,12 @@ static func events() -> void:
 	if st() < 5: say("Kampf-Anmeldung", "Ohne Empfehlung vom Stahlwerk läuft hier nichts. Sprich mit Simon und Oleg.", [bye("Okay")]); return
 	if G.S.rank >= ROSTER.size(): var x := opp(randi_range(8, 12)); x.lvl = minf(99, x.lvl + 8 + G.S.q.get("def", 0) * 2); x.place = "fsh"; _offer(x, "Titelverteidigung", true); return
 	var o := opp(G.S.rank); _offer(o, "Titelkampf" if G.S.rank == ROSTER.size() - 1 else "Rang %d" % (ROSTER.size() - G.S.rank), G.S.rank == ROSTER.size() - 1)
+## Paris unter freiem Himmel: jederzeit, Gegner passend zu deiner Staerke
+static func openair() -> void:
+	var a := []; var g := float(G.ovr())
+	for q in [["Straßenkämpfer", -8.0, 600.0], ["Pariser Meister", 2.0, 1800.0], ["Legende von Montmartre", 12.0, 5000.0]]:
+		var lv := clampf(g + q[1], 6, 98); a.append(["%s (Stärke %d, Prämie %s)" % [q[0], int(lv), G.eur(q[2])], func(): G.ui.close(); G.main.fight({"name": ["Jean Moreau", "Luc Bernard", "Karim Diallo", "Théo Laurent", "Hugo Petit"].pick_random(), "nick": q[0], "look": Looks.rnd(randi_range(100, 900), "any"), "style": ["box", "kick", "grap", "mma"].pick_random(), "lvl": lv, "place": "eiffel", "kind": "fight", "rounds": 3, "len": 90.0, "purse": q[2]})])
+	a.append(bye("Au revoir")); say("Claire Dubois", "Bonjour! Hier kämpft man direkt vorm Eiffelturm, das ganze Publikum steht schon. Gegen wen willst du ran?", a)
 static func here(p: String) -> bool: return G.main.sites.pos.has(p) and G.player.global_position.distance_to(G.main.sites.pos[p]) < 75 and (G.world.region == "paris") == (p == "paris")
 static func _offer(o: Dictionary, t: String, title: bool) -> void:
 	var pu: float = o.purse * (1.215 if G.S.q.has("mgr") else 1.0); var a := []; var pl: String = {"gym": "Stahlwerk", "fsh": "Festspielhaus", "paris": "Louvre, Paris"}[o.place]
