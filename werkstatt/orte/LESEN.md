@@ -45,3 +45,17 @@ Wie die beiden dort gebaut sind, steht in W/scripts/ort_leo.gd (_victoria, _gelb
  f["el2"]=[{"b":[nx,nz],"L":Laenge,"el":[...]}]         eigene Elemente fuer diese Wand, in ECHTEN METERN (x ab linker Wandkante von der Strasse gesehen, y ueber Gehweg, ohne "eck")
  Ohne el2 uebernimmt haus.py die modellierte Front automatisch auf freie Seitenwaende (ohne Schrift, Tueren, Erker). Das reicht meistens; el2 nur, wenn die Seite wirklich anders aussieht oder die Front in den Daten falsch liegt.
  Ein Foto-Winkel, bei dem das Haus kaum zu sehen ist: lieber auslassen (id im Bericht) als raten.
+
+## Kompass (27.12.)
+Auch 360-Grad-Fotos koennen falsch ausgerichtet sein (Erlen-/Friedhofstrasse Sinzheim: je Foto 27 bis 68 Grad). Vor dem Bau Hausecken und Hausnummern im Foto mit dem Grundriss abgleichen, Werkzeug neu/h_sicht.py, bestimmte Lagen in neu/h_pose.json und neu/h_kipp.json. 70-Grad-Fotos von Karthoo: Kompass unbrauchbar.
+haus.py: bei mehreren passenden el2 gewinnt jetzt die naechstliegende Laenge (27.12. behoben).  Texte (T) setzen sich jetzt von selbst vor den Kasten (X), auf dem sie stehen.
+
+## Blickrichtung automatisch (27.12.)
+strasse/yaw.py rechnet Standort und Richtung der 360-Grad-Fotos aus der Dachkante gegen den Himmel nach -> strasse/yaw.json {foto:[dx,dz,dAzimut,Guete,Abstand]}, ab Guete .42 meist auf 5 Grad genau (Test gegen handbestimmte Lagen). Ab Liste l sind die Blaetter damit gemacht (YAW=1): sie zeigen fast immer das richtige Haus. Ansicht selbst rechnen: YAW=1 venv/bin/python, import gerade, gerade.ortho(id,k). Neigung (Rollen) ist noch nicht ausgeglichen, Hoehen und Breiten an schiefen Fotos an Hausecken pruefen.
+Seit 27.12. 7:45 Uhr gleicht strasse/kipp.py auch die Neigung aus (kipp.json), Blaetter ab Liste l stehen senkrecht. Ein Foto davor zeigt den Hang nicht: 0 m ist die Hoehe der Strasse vor dem Haus nur ungefaehr, am Sockel ausrichten.
+Haeuser in fass_aus_*.json wurden frueher schnell und teils vom falschen Foto gebaut. Neue Beschreibungen in fass_st_* ersetzen sie.
+
+## Stand 27.12.2026 (Version 15, Pause auf Wunsch des Nutzers)
+- 1029 Foto-Haeuser im Spiel. Listen n, p, q, t, u fertig; s 14 von 24; v, w, x, y, z noch offen (Blaetter liegen in strasse/blatt2).
+- ACHTUNG: haus.py schreibt IMMER in data/bb, auch ohne --schreiben. Danach muss zellen.py laufen, sonst fehlen im Spiel Waende.
+- w bis z stammen aus strasse/mehr.py und wahl2.py. Deren Fotolisten: strasse/zuord_weit_neu.json, kal3_neu.json. Nicht als zuord_weit.json zum Bauen nehmen, sonst gehen Haeuser verloren.

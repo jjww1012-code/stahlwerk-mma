@@ -2,7 +2,7 @@ class_name Srv
 ## Server auf diesem PC: eigener Prozess ohne Fenster, laeuft weiter, wenn das Spiel zu ist.
 ## Verstaendigung ueber Dateien: stand.json (schreibt der Server), stopp.txt (schreibt das Spiel; gilt nur fuer die genannte Kennung)
 static var dir := "user://server"
-static var weg := "--upnp"      # im Test eine feste Adresse, damit der echte Router nicht angefasst wird
+static var weg := "--upnp"      # im Test --ohne-upnp, damit der echte Router nicht angefasst wird
 static var _l := {}
 static var _los := -99999
 static func _lies() -> Dictionary:
@@ -23,15 +23,16 @@ static func lage() -> String:
 	if str(q.get("err", "")) != "" and str(q.get("id", "")) == _id and _id != "": return "fehler"
 	return "an" if alt < 8.0 and not q.get("aus", false) and str(q.get("err", "")) == "" else "aus"
 static var _id := ""
-static func start() -> void:
+static func start(offen := false) -> void:
 	if lage() in ["an", "startet"]: return
-	# gleiches Kennwort wie beim letzten Mal: der Code bleibt gleich, solange die Internet-Adresse gleich bleibt
-	var k := int(_l.get("key", -1))
-	if k < 0: k = randi() % 262144
+	# gleicher Code wie beim letzten Mal
+	var k := Treff.sauber(str(_l.get("raum", "")))
+	if k == "": k = Treff.neu_code()
 	_id = "%x%x" % [randi(), Time.get_ticks_usec()]
 	var a := ["--headless"]
 	if OS.has_feature("editor"): a.append_array(["--path", ProjectSettings.globalize_path("res://")])
-	a.append_array(["--", "--server", weg, "--id=" + _id, "--key=%d" % k, "--dir=" + dir])
+	a.append_array(["--", "--server", weg, "--id=" + _id, "--raum=" + k, "--dir=" + dir])
+	if offen: a.append("--offen")
 	_los = Time.get_ticks_msec()
 	if OS.create_process(OS.get_executable_path(), a) < 0: _los = -99999; G.toast.emit("Der Server ließ sich nicht starten")
 static func beenden() -> void:

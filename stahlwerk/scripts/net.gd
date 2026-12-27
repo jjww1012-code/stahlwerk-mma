@@ -27,20 +27,20 @@ func start_server() -> void:
 		if a.begins_with("--") and "=" in a: o[a.get_slice("=", 0).substr(2)] = a.substr(a.find("=") + 1)
 	Engine.max_fps = 60; ded = true; var e := ENetMultiplayerPeer.new()
 	sid = o.get("id", ""); if o.has("dir"): Srv.dir = o.dir
-	if e.create_server(PORT, 12) != OK:
+	raum = Treff.sauber(o.get("raum", "")); if raum == "": raum = Treff.neu_code()
+	oeff = OS.get_cmdline_user_args().has("--offen"); weg = Treff.aussen(PORT)
+	if weg.is_empty() or e.create_server(PORT, 12) != OK:
 		print("Port %d ist belegt" % PORT)
-		if sid != "": Srv.schreib({"id": sid, "key": int(o.get("key", "0")), "err": "Port %d ist belegt. Läuft gerade noch ein anderer Raum oder Server auf diesem PC?" % PORT})
+		if sid != "": Srv.schreib({"id": sid, "raum": raum, "err": "Port %d ist belegt. Läuft gerade noch ein anderer Raum oder Server auf diesem PC?" % PORT})
 		get_tree().quit(1); return
-	multiplayer.multiplayer_peer = e; on = true; host = true; key = (int(o.key) if o.has("key") else randi()) % 262144
+	multiplayer.multiplayer_peer = e; on = true; host = true; key = Treff.wort(raum)
 	print("STAHLWERK-SERVER Version %s, UDP-Port %d, bis zu 12 Spieler" % [VER, PORT])
 	udp = PacketPeerUDP.new(); if udp.bind(PORT + 1) != OK: udp = null
-	if OS.get_cmdline_user_args().has("--upnp"): _open_way()
-	elif o.has("ip"): code = Raum.pack_code(o.ip, key); stat = "Dein Raum ist offen. Schick deinen Freunden diesen Code:"; print("Raum-Code: ", code)
-	else: print("Mit --ip=<oeffentliche Adresse> zeigt der Server den Raum-Code an. Kennwort: ", key)
+	print("Raum-Code: ", Treff.schoen(raum)); _open_way(not OS.get_cmdline_user_args().has("--ohne-upnp"))
 var sid := ""
 var _ss := 0.0
 func _server(dt: float) -> void:
-	_erneuern(dt)
+	_erneuern(dt); _treff(dt)
 	if udp:
 		while udp.get_available_packet_count() > 0:
 			var s := udp.get_packet().get_string_from_utf8(); var ip := udp.get_packet_ip()
@@ -49,7 +49,7 @@ func _server(dt: float) -> void:
 	if sid != "" and _ss <= 0:
 		_ss = 1.5; var aus := Srv.soll_aus(sid); var l := []
 		for id in peers: l.append(str(peers[id].name))
-		Srv.schreib({"id": sid, "key": key, "ver": VER, "code": code, "stat": stat, "leute": l, "aus": aus})
+		Srv.schreib({"id": sid, "raum": raum, "offen": oeff, "ver": VER, "code": code, "stat": stat, "leute": l, "aus": aus})
 		if aus: stop(); get_tree().quit(); return
 	uhr += dt / 60.0 * (.36 if uhr > 6.0 and uhr < 21.0 else .9)
 	if uhr >= 24.0: uhr -= 24.0; tag += 1
@@ -60,9 +60,12 @@ func setup(m: Node) -> void:
 	var M := multiplayer as SceneMultiplayer; M.auth_callback = _auth; M.auth_timeout = 8.0; M.peer_authenticating.connect(_authing)
 	M.peer_authentication_failed.connect(func(_id): if not host: stop(); G.toast.emit("Der Raum-Code stimmt nicht oder ihr habt verschiedene Spielversionen"))
 	multiplayer.peer_connected.connect(_in); multiplayer.peer_disconnected.connect(_out)
-	multiplayer.connected_to_server.connect(func(): on = true; G.toast.emit("Verbunden"))
-	multiplayer.connection_failed.connect(func(): stop(); G.toast.emit("Verbindung hat nicht geklappt"))
+	multiplayer.connected_to_server.connect(func(): on = true; _jn = {}; _treff_zu(); G.toast.emit("Verbunden"))
+	multiplayer.connection_failed.connect(_fehl)
 	multiplayer.server_disconnected.connect(func(): var srv_war := srv; stop(); G.toast.emit("Die Verbindung ist weg" if srv_war else "Der Host hat das Spiel beendet"))
+func _fehl() -> void:
+	if not _jn.is_empty(): _jn.t = 0.0; return
+	stop(); G.toast.emit("Verbindung hat nicht geklappt")
 func me() -> String: return str(G.S.get("look", {}).get("name", "")) if G.playing else "im Hauptmenü"
 func info() -> String:
 	if srv: return "Verbunden mit dem Server. Ihr seht euch in der Stadt und könnt gegeneinander kämpfen."
@@ -73,28 +76,32 @@ func names() -> Array:
 	var a := ["%s (du)" % me()]; for id in peers: a.append(str(peers[id].name))
 	return a
 func stop() -> void:
-	_close_way(); for id in peers.keys(): _out(id, true)
+	_close_way(); _jn = {}; _treff_zu(); for id in peers.keys(): _out(id, true)
 	if udp: udp.close(); udp = null
 	if multiplayer.multiplayer_peer: multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = null; on = false; host = false; srv = false; seek = Callable(); _said = false; asked = 0
-func start_host(inet := false) -> void:
-	stop(); var e := ENetMultiplayerPeer.new()
-	if e.create_server(PORT, 7) != OK: G.toast.emit("Dein Server läuft schon, spiel einfach dort mit" if Srv.lage() == "an" else "Port %d ist belegt" % PORT); return
+func start_host(inet := false, offen := false) -> void:
+	stop(); var e := ENetMultiplayerPeer.new(); if inet: weg = Treff.aussen(PORT)
+	if (inet and weg.is_empty()) or e.create_server(PORT, 7) != OK: G.toast.emit("Dein Server läuft schon, spiel einfach dort mit" if Srv.lage() == "an" else "Port %d ist belegt" % PORT); return
 	multiplayer.multiplayer_peer = e; on = true; host = true; udp = PacketPeerUDP.new(); if udp.bind(PORT + 1) != OK: udp = null
-	key = randi() % 262144; log = []; G.toast.emit("Dein Spiel ist offen")
-	if inet: _open_way()
+	raum = Treff.neu_code(); oeff = offen; key = Treff.wort(raum); log = []; G.toast.emit("Dein Spiel ist offen")
+	if inet: _open_way(upnp)
 func join(ip: String) -> void:
-	if ip == "": G.toast.emit("Gib erst eine Adresse ein"); return
-	stop(); log = []; key = 0; var rc := Raum.read_code(ip); var txt := ip; if not rc.is_empty(): ip = rc.ip; key = rc.key; txt = "dem Raum"
+	if ip == "": G.toast.emit("Gib erst einen Raum-Code oder eine Adresse ein"); return
+	stop(); log = []; key = 0; var c := Treff.sauber(ip)
+	if c != "": _suche(c); return
 	var e := ENetMultiplayerPeer.new()
 	if e.create_client(ip, PORT) != OK: G.toast.emit("Die Adresse stimmt nicht"); return
-	multiplayer.multiplayer_peer = e; G.toast.emit("Verbinde mit %s ..." % txt)
+	multiplayer.multiplayer_peer = e; G.toast.emit("Verbinde mit %s ..." % ip)
 ## Spiele im WLAN suchen; f(name, adresse) fuer jeden Fund
 func search(f: Callable) -> void:
-	seek = f; seen = {}; _s = 0; if udp: udp.close()
+	seek = f; seen = {}; _schau = 3.0
+	if not treff or host or not _jn.is_empty(): raeume = {}; _wer = 0.0; _treff_auf("")
+	treff.abo(Treff.BASIS + "liste/+"); _s = 0; if udp: udp.close()
 	udp = PacketPeerUDP.new(); udp.set_broadcast_enabled(true); udp.bind(0)
 func _process(dt: float) -> void:
 	if ded: _server(dt); return
+	_treff(dt)
 	if udp:
 		while udp.get_available_packet_count() > 0:
 			var s := udp.get_packet().get_string_from_utf8(); var ip := udp.get_packet_ip()
@@ -194,7 +201,7 @@ func _take(k: String, a: Array) -> void:
 	elif k == "ready": early = true
 var early := false
 # ---- Raum im Internet: der Host bittet seinen Router um eine Freigabe, der Raum-Code enthaelt die Adresse und ein Kennwort
-const VER := "13"
+const VER := "15"
 var code := ""        # Raum-Code, wenn der Weg offen ist
 var stat := ""        # Stand fuer das Menue
 var online := false
@@ -212,8 +219,11 @@ func _auth(id: int, d: PackedByteArray) -> void:
 func _authing(id: int) -> void:
 	if host: return
 	var M := multiplayer as SceneMultiplayer; M.send_auth(id, ("%s|%d" % [VER, key]).to_utf8_buffer()); M.complete_auth(id)
-func _open_way() -> void:
-	_close_way(); online = true; code = ""; _er = 0.0; stat = "Ich frage deinen Router nach einem freien Weg. Das dauert ein paar Sekunden ..."; _run += 1; var r := _run
+func _open_way(mit_upnp := true) -> void:
+	_close_way(); online = true; code = Treff.schoen(raum); _er = 0.0; stat = "Dein Raum wird angemeldet ..."; _run += 1; var r := _run
+	_treff_auf(Treff.BASIS + "liste/" + Treff.kenn(raum)); treff.abo(Treff.BASIS + "r/" + Treff.kenn(raum)); _li = 0.0
+	if oeff: treff.abo(Treff.BASIS + "wer")
+	if not mit_upnp: _er = -INF; return
 	if _th and _th.is_started(): _th.wait_to_finish()
 	_th = Thread.new(); _th.start(_way.bind(r))
 ## Freigaben laufen nach 4 Stunden ab: rechtzeitig verlaengern. Klappt es noch nicht, alle 5 Minuten neu fragen
@@ -236,17 +246,107 @@ func _way_done(r: int, u: UPNP, ip: String) -> void:
 		if u: u.delete_port_mapping(PORT, "UDP")
 		return
 	if not u and _up: return     # Verlaengern hat gerade nicht geklappt, die alte Freigabe gilt noch
-	if u: _up = u; code = Raum.pack_code(ip, key); stat = "Dein Raum ist offen. Schick deinen Freunden diesen Code:"; return
-	var six := ""
-	for x in IP.get_local_addresses(): if ":" in x and (x.begins_with("2") or x.begins_with("3")) and six == "": six = x.get_slice("%", 0)
-	if six != "": code = Raum.pack_code(six, key); stat = "Dein Router macht den normalen Weg nicht auf. Dieser lange Code geht nur, wenn dein Router IPv6-Verbindungen von außen erlaubt:"
-	else: stat = "Dein Router lässt niemanden rein. Schalte dort UPnP ein (bei der FRITZ!Box: selbstständige Portfreigaben) oder gib UDP %d frei. Oder ein Freund öffnet den Raum." % PORT
+	if u: _up = u; _upip = ip
 func _close_way() -> void:
-	_run += 1; code = ""; stat = ""; online = false
+	_run += 1; code = ""; stat = ""; online = false; _upip = ""
 	if _up: _up.delete_port_mapping(PORT, "UDP"); _up = null
 func _exit_tree() -> void:
-	_close_way()
+	_close_way(); _treff_zu()
 	if _th and _th.is_started(): _th.wait_to_finish()
+# ---- Treffpunkt: Adressen tauschen, dann gleichzeitig aufeinander zu senden (so laesst jeder Router die Antwort des anderen rein)
+var treff: Treff
+var raum := ""
+var oeff := false
+var upnp := true      # im Test aus
+var weg := {}         # eigene Adresse von aussen
+var raeume := {}      # offene Raeume: kennung -> {n, c, p, m, t}
+var _upip := ""
+var _li := 0.0
+var _jn := {}         # laufender Beitritt
+var _stoss := []      # [ip, port, wie oft noch]
+var _st := 0.0
+var _wach := 0.0
+var _gefragt := {}
+var _wer := 0.0
+var _schau := 0.0     # so lange bleibt die Liste ohne offenes Menue noch verbunden
+func _treff_auf(w: String) -> void:
+	_treff_zu(); treff = Treff.new(w); treff.post = _brief
+func _treff_zu() -> void:
+	if treff: treff.zu(); treff = null
+	_stoss = []; _gefragt = {}
+func _brief(t: String, d: PackedByteArray) -> void:
+	if t == Treff.BASIS + "wer":
+		if host and oeff: _li = minf(_li, randf_range(.1, 1.2) + maxf(0, 3.0 - (45.0 - _li)))
+		return
+	if t.begins_with(Treff.BASIS + "liste/"): _eintrag(t.get_slice("/", 3), Treff.klar(d))
+	elif host and online and t == Treff.BASIS + "r/" + Treff.kenn(raum): _anklopfen(Treff.lies(raum, d))
+	elif not _jn.is_empty() and t == str(_jn.th): _antwort(Treff.lies(_jn.c, d))
+func _eintrag(k: String, q: Dictionary) -> void:
+	if q.is_empty(): raeume.erase(k); return
+	var c := Treff.sauber(str(q.get("c", ""))); if c == "" or Treff.kenn(c) != k or str(q.get("v", "")) != VER or (raeume.size() >= 40 and not raeume.has(k)): return
+	raeume[k] = {"n": str(q.get("n", "?")).replace("\n", " ").left(24), "c": c, "p": clampi(int(q.get("p", 1)), 0, 12), "m": clampi(int(q.get("m", 8)), 1, 12), "t": float(q.get("t", 0))}
+## nur Raeume, die sich in den letzten drei Minuten gemeldet haben
+func offene() -> Array:
+	_schau = 3.0
+	var now := Time.get_unix_time_from_system(); var a := raeume.values().filter(func(q): return absf(now - q.t) < 180.0); a.sort_custom(func(x, y): return x.p > y.p); return a.slice(0, 12)
+func _anklopfen(q: Dictionary) -> void:
+	var n := str(q.get("n", "")); if n.length() != 16 or not n.is_valid_hex_number() or _gefragt.size() > 60: return
+	var k := n + str(int(q.get("i", 0))); if _gefragt.has(k): return
+	_gefragt[k] = 1; var wo := []
+	for a in (q.a if q.get("a") is Array else []).slice(0, 4): if Treff.gueltig(a): _stoss.append([str(a[0]), int(a[1]), 14])
+	if weg.get("ip", "") != "": wo.append([weg.ip, weg.aus])
+	if _upip != "" and int(weg.get("aus", 0)) != PORT: wo.append([_upip, PORT])
+	for x in Treff.eigene(true): wo.append([x, PORT])
+	treff.sende(Treff.BASIS + "a/" + n, Treff.packe(raum, {"v": VER, "a": wo, "l": Treff.eigene(false), "voll": peers.size() >= (12 if ded else 7)}))
+func _suche(c: String) -> void:
+	weg = Treff.aussen(0); if weg.get("ip", "") == "" : G.toast.emit("Keine Verbindung zum Internet"); return
+	var n := Crypto.new().generate_random_bytes(8).hex_encode(); _jn = {"c": c, "n": n, "th": Treff.BASIS + "a/" + n, "wo": [], "k": -1, "i": 0, "t": 14.0, "f": 0.0}
+	_treff_auf(""); treff.abo(_jn.th); key = Treff.wort(c); G.toast.emit("Ich suche den Raum ...")
+func _frage() -> void:
+	var a := [[weg.ip, weg.aus]]; for x in Treff.eigene(true): a.append([x, weg.port])
+	_jn.i += 1; _jn.f = 2.0; treff.sende(Treff.BASIS + "r/" + Treff.kenn(_jn.c), Treff.packe(_jn.c, {"n": _jn.n, "i": _jn.i, "a": a}))
+func _antwort(q: Dictionary) -> void:
+	if q.is_empty() or _jn.k >= 0: return
+	if str(q.get("v", "")) != VER: stop(); G.toast.emit("Der Raum hat Version %s, du hast %s" % [str(q.get("v", "?")).left(6), VER]); return
+	if q.get("voll", false): stop(); G.toast.emit("Der Raum ist voll"); return
+	var wo := []; var six := Treff.eigene(true).size() > 0; var gleich := false
+	for a in (q.a if q.get("a") is Array else []).slice(0, 6):
+		if not Treff.gueltig(a): continue
+		if str(a[0]) == str(weg.ip): gleich = true
+		if six or not ":" in str(a[0]): wo.append([str(a[0]), int(a[1])])
+	if gleich and q.get("l") is Array: for x in q.l.slice(0, 3): if Treff.gueltig([x, PORT]): wo.push_front([str(x), PORT])
+	if wo.is_empty(): return
+	_jn.wo = wo; _jn.k = 0; _versuch()
+func _versuch() -> void:
+	var z: Array = _jn.wo[_jn.k]; if multiplayer.multiplayer_peer: multiplayer.multiplayer_peer.close()
+	_jn.t = 5.0; _frage(); var e := ENetMultiplayerPeer.new()
+	if e.create_client(z[0], z[1], 0, 0, 0, weg.port) != OK: _jn.t = 0.0; return
+	multiplayer.multiplayer_peer = e; print("Versuch %d von %d" % [_jn.k + 1, _jn.wo.size()])
+func _treff(dt: float) -> void:
+	if not treff: return
+	treff.tick(dt)
+	if host and online:
+		stat = ("Dein Raum ist offen und steht in der Liste. Freunde kommen auch mit diesem Code rein:" if oeff else "Dein Raum ist offen. Schick deinen Freunden diesen Code:") if treff.da() else "Dein Raum wird angemeldet ..."
+		_li -= dt; _st -= dt; _wach -= dt
+		if _li <= 0 and treff.da():
+			_li = 45.0; _gefragt = {}
+			if oeff: treff.sende(Treff.BASIS + "liste/" + Treff.kenn(raum), JSON.stringify({"n": ("Server" if ded else me()).left(24), "c": raum, "v": VER, "p": peers.size() + (0 if ded else 1), "m": 12 if ded else 8, "t": int(Time.get_unix_time_from_system())}).to_utf8_buffer(), true)
+		var h: ENetConnection = (multiplayer.multiplayer_peer as ENetMultiplayerPeer).host
+		if _wach <= 0 and weg.get("stun", []).size() == 2: _wach = 12.0; h.socket_send(weg.stun[0], weg.stun[1], Treff._stun_frage())
+		if _st <= 0 and _stoss.size():
+			_st = .2; for q in _stoss: h.socket_send(q[0], q[1], PackedByteArray([255])); q[2] -= 1
+			_stoss = _stoss.filter(func(q): return q[2] > 0)
+	elif _jn.is_empty():
+		_schau -= dt; _wer -= dt
+		if _wer <= 0 and treff.da(): _wer = 15.0; treff.sende(Treff.BASIS + "wer", PackedByteArray([49]))
+		if _schau <= 0: _treff_zu()
+	else:
+		_jn.t -= dt; _jn.f -= dt
+		if _jn.f <= 0 and treff.da() and (_jn.k < 0 or _jn.t > 2.5): _frage()
+		if _jn.t > 0: return
+		if _jn.k < 0: var da := treff.da(); stop(); G.toast.emit("Den Raum gibt es gerade nicht. Stimmt der Code?" if da else "Der Treffpunkt im Internet antwortet nicht. Versuch es gleich noch mal."); return
+		_jn.k += 1; if _jn.k >= _jn.wo.size(): stop(); G.toast.emit("Eure Router lassen keine direkte Verbindung zu. Lass mal jemand anderen den Raum öffnen."); return
+		_versuch()
 # ---- Chat
 func say(t: String) -> void:
 	t = t.strip_edges().left(140); if t == "" or not on: return

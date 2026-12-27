@@ -1,0 +1,45 @@
+# wie f_sicht, fuer Sinzheim, mit Kippausgleich je Panorama (h_kipp.json)
+import os,sys,re
+SPN=os.path.dirname(os.path.abspath(__file__))+"/"
+exec(open(SPN+"f_sicht.py").read().split('if __name__=="__main__":')[0].replace('abs(h["c"][0]-150)<450 and abs(h["c"][1]+200)<500','abs(h["c"][0]+5550)<260 and abs(h["c"][1]+800)<680').replace("f_pose.json","h_pose.json"))
+_hole=hole; KF=SPN+"h_kipp.json"; KIPP=json.load(open(KF)) if os.path.exists(KF) else {}; CUR=[0,0]
+def dreh(yaw,el,tx,ty):   # Weltrichtung -> Bildrichtung; tx Nicken, ty Rollen (Grad)
+    a,e=np.radians(yaw),np.radians(el); x,y,z=np.cos(e)*np.sin(a),np.sin(e),np.cos(e)*np.cos(a); p,r=math.radians(tx),math.radians(ty)
+    y,z=y*math.cos(p)-z*math.sin(p),y*math.sin(p)+z*math.cos(p); x,y=x*math.cos(r)-y*math.sin(r),x*math.sin(r)+y*math.cos(r)
+    return np.degrees(np.arctan2(x,z)),np.degrees(np.arcsin(np.clip(y,-1,1)))
+def hole(im,yaw,el,f0):
+    if f0>300 and (CUR[0] or CUR[1]): yaw,el=dreh(yaw,el,*CUR)
+    return _hole(im,yaw,el,f0)
+def lot(im,t,z=4):
+    global CUR; CUR[:]=t; X,Y=np.meshgrid(np.arange(-180,180,1/z),np.arange(38,-6,-1/z)); g=hole(im,X,Y,360).astype(float).mean(2); gx=g[1:-1,2:]-g[1:-1,:-2]; gy=g[2:,1:-1]-g[:-2,1:-1]; m=np.hypot(gx,gy); return float((m*np.exp(-(gy/(abs(gx)+1e-3)/.05)**2))[m>25].sum())
+def kipp(pid):
+    pid=voll(pid)
+    if pid not in KIPP:
+        im=np.asarray(Image.open(f"{Q}sd/{pid}.jpg").convert("RGB")); b=(0,(0,0))
+        for s in (3,1,.4):
+            c=b[1]; r=4 if s==3 else 2
+            for i in range(-r,r+1):
+                for j in range(-r,r+1): t=(c[0]+i*s,c[1]+j*s); v=lot(im,t); b=max(b,(v,t))
+        KIPP[pid]=[round(v,2) for v in b[1]]; json.dump(KIPP,open(KF,"w"))
+    CUR[:]=KIPP[pid]; return KIPP[pid]
+_wand,_blick,_streif=wand,blick,streif
+def wand(pid,*a,**k): kipp(pid); return _wand(pid,*a,**k)
+def blick(pid,*a,**k): kipp(pid); return _blick(pid,*a,**k)
+def streif(pid,*a,**k): kipp(pid); return _streif(pid,*a,**k)
+def haus_ansicht(pid,W,Y0,b=80,w=950,h=640,m=None,kh=2.2,da=0):
+    """zylindrische Ansicht mit eingezeichneten Wandkanten; W=[(ax,az,bx,bz,y0,y1,nr)]"""
+    pid=voll(pid); x,z,az,f0,_=C[pid]; az+=da; kipp(pid); w_=lambda v:(v+180)%360-180; br=lambda p:math.degrees(math.atan2(p[0]-x,-(p[1]-z)))
+    if m is None: v=[br(q) for t in W for q in(t[:2],t[2:4])]; c=v[0]; r=[w_(q-c) for q in v]; m=c+(min(r)+max(r))/2; b=min(110,max(35,max(r)-min(r)+14))
+    zz=w/b; h=min(760,int(zz*50)); im=np.asarray(Image.open(f"{Q}sd/{pid}.jpg").convert("RGB")); X,Y=np.meshgrid(m+np.arange(-w/2,w/2)/zz,38-np.arange(h)/zz if b<75 else 42-np.arange(h)/zz); e1=float(Y[0,0]); o=Image.fromarray(hole(im,w_(X-az),Y,f0)); D=ImageDraw.Draw(o)
+    for ax,az_,bx,bz,y0,y1,nr in W:
+        L=math.hypot(bx-ax,bz-az_); nx,nz=-(bz-az_)/L,(bx-ax)/L
+        if (x-ax)*nx+(z-az_)*nz<0: continue
+        for yy in (y0,y1):
+            q=[]
+            for k in range(13): px,pz=ax+(bx-ax)*k/12,az_+(bz-az_)*k/12; q.append((w/2+w_(br((px,pz))-m)*zz,(e1-math.degrees(math.atan2(yy-kh,math.hypot(px-x,pz-z))))*zz))
+            D.line(q,fill=(255,0,200),width=1)
+            if yy==y1:
+                for j in range(0,int(L)+1): px,pz=ax+(bx-ax)*j/L,az_+(bz-az_)*j/L; t=(w/2+w_(br((px,pz))-m)*zz,(e1-math.degrees(math.atan2(yy-kh,math.hypot(px-x,pz-z))))*zz); D.line([t,(t[0],t[1]+(10 if j%5 else 20))],fill=(0,255,0))
+        for p in((ax,az_),(bx,bz)): t=w/2+w_(br(p)-m)*zz; D.line([(t,(e1-math.degrees(math.atan2(y0-kh,math.hypot(p[0]-x,p[1]-z))))*zz),(t,(e1-math.degrees(math.atan2(y1-kh,math.hypot(p[0]-x,p[1]-z))))*zz)],fill=(255,0,200))
+        t=w/2+w_(br(((ax+bx)/2,(az_+bz)/2))-m)*zz; D.text((t-8,(e1-math.degrees(math.atan2(y1-kh,math.hypot((ax+bx)/2-x,(az_+bz)/2-z))))*zz-18),str(nr),fill=(255,0,0),font=F,stroke_width=2,stroke_fill=(255,255,255))
+    D.text((4,4),pid[:4]+" kipp %s m%.0f"%(KIPP[pid],m),fill=(255,255,0),font=F,stroke_width=2,stroke_fill=(0,0,0)); return o

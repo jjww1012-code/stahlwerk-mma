@@ -222,12 +222,22 @@ func net(f: Callable) -> void:
 			if G.playing: h.add_child(Kit.btn("Hingehen", func(): close(); Net.goto_(id), 16)); h.add_child(Kit.btn("Kämpfen", func(): close(); Net.challenge(id), 16))
 		if G.playing: txt.call("Mit T schreibst du im Chat.", 16, Kit.DIM)
 		v.add_child(Kit.btn("Trennen", func(): Net.stop(); net(f), 18)); v.add_child(Kit.btn("Zurück", func(): back(f), 18)); open(p); return
-	v.add_child(Kit.lab("Übers Internet", 20, Kit.PAPER, true)); txt.call("Einer öffnet den Raum und schickt den anderen den Code. Bis zu 8 Spieler.", 16, Kit.DIM)
+	v.add_child(Kit.lab("Übers Internet", 20, Kit.PAPER, true)); txt.call("Am Router muss niemand etwas einstellen. Alle brauchen die gleiche Version (deine: %s)." % Net.VER, 16, Kit.DIM)
 	if sl in ["aus", "fehler"]:
-		v.add_child(Kit.btn("Raum im Internet öffnen", func(): Net.start_host(true); net(f), 20))
-		v.add_child(Kit.btn("Server auf diesem PC starten", func(): Srv.start(); net(f), 20))
-		txt.call("Der Server läuft weiter, auch wenn du das Spiel zumachst. Bis zu 12 Spieler. Er bittet deinen Router selbst um die Freigabe.", 16, Kit.DIM)
-	var h := HBoxContainer.new(); var le := LineEdit.new(); le.placeholder_text = "Raum-Code oder Adresse"; le.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(le); h.add_child(Kit.btn("Beitreten", func(): Net.join(le.text.strip_edges()); back(f), 20)); v.add_child(h)
+		v.add_child(Kit.btn("Offenen Raum starten (jeder kann mitspielen)", func(): Net.start_host(true, true); net(f), 20))
+		v.add_child(Kit.btn("Raum nur für Freunde (mit Code)", func(): Net.start_host(true); net(f), 20))
+		txt.call("Ein offener Raum steht mit deinem Namen in der Liste. Wer mitspielt, verbindet sich direkt mit dir und kann deine Internet-Adresse sehen. Bis zu 8 Spieler.", 16, Kit.DIM)
+	var h := HBoxContainer.new(); var le := LineEdit.new(); le.placeholder_text = "Raum-Code von einem Freund"; le.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(le); h.add_child(Kit.btn("Beitreten", func(): Net.join(le.text.strip_edges()); back(f), 20)); v.add_child(h)
+	v.add_child(Kit.lab("Offene Räume", 20, Kit.PAPER, true)); var ol := VBoxContainer.new(); v.add_child(ol); var alt := [""]
+	var zeig := func():
+		var a = Net.offene(); var k := str(a.map(func(q): return [q.n, q.c, q.p])) + str(Net.treff != null and Net.treff.da()); if k == alt[0]: return
+		alt[0] = k; for x in ol.get_children(): x.queue_free()
+		for q in a: ol.add_child(Kit.btn("%s  (%d von %d)" % [q.n, q.p, q.m], func(): Net.join(q.c); back(f), 18))
+		if a.is_empty(): ol.add_child(Kit.lab("Gerade ist kein Raum offen. Mach selbst einen auf." if Net.treff and Net.treff.da() else "Ich suche ...", 16, Kit.DIM))
+	zeig.call(); var ot := Timer.new(); ot.wait_time = .5; ot.autostart = true; p.add_child(ot); ot.timeout.connect(zeig)
+	if sl in ["aus", "fehler"]:
+		v.add_child(Kit.lab("Server auf diesem PC", 20, Kit.PAPER, true)); txt.call("Läuft weiter, auch wenn du das Spiel zumachst. Bis zu 12 Spieler.", 16, Kit.DIM)
+		v.add_child(Kit.btn("Offenen Server starten", func(): Srv.start(true); net(f), 18)); v.add_child(Kit.btn("Server nur mit Code starten", func(): Srv.start(); net(f), 18))
 	v.add_child(Kit.lab("Im gleichen WLAN", 20, Kit.PAPER, true)); if sl in ["aus", "fehler"]: v.add_child(Kit.btn("Spiel im WLAN öffnen", func(): Net.start_host(); net(f), 20))
 	var fl := VBoxContainer.new(); v.add_child(Kit.lab("Gefundene Spiele", 16, Kit.DIM)); v.add_child(fl); v.add_child(Kit.btn("Zurück", func(): back(f), 18)); open(p)
 	Net.search(func(n: String, ip: String): if is_instance_valid(fl) and not (sl == "an" and ip in IP.get_local_addresses()): fl.add_child(Kit.btn("%s  (%s)" % [n, ip], func(): Net.join(ip); back(f), 18)))

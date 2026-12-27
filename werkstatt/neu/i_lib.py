@@ -42,7 +42,7 @@ def sockel(L,h_,c,v=.05,un=-.8,mat="putz"): return [["X",L/2,un,L,h_-un,v,c,mat]
 def rohr(x,H,c="#8f9496",un=.1): return [["X",x,un,.1,H-un,.13,c,"metall"]]
 def rinne(L,H,c="#6b6460",v=.45): return [["X",L/2,H-.14,L+.2,.13,v,c,"metall"]]
 def bz(x,y,b=.5,hh=.28,c="#3a3634",r="#8a8580"): return [["X",x,y-.04,b+.1,hh+.08,.06,r,"stein"],["X",x,y,b,hh,.07,c,"metall"]]
-def gel(x,y,b,hh=1.0,c="#4a3a30",v=.3,ab=0,st=.13,o=.05): n=int(b/st); d=b/n; return [["X",x,y,b,.05,v,c,"metall",ab],["X",x,y+hh-o,b,o,v,c,"metall",v-.06],["X",x-b/2+d/2,y,.025,hh,v,c,"metall",v-.04,{"n":n,"dx":round(d,3)}]]
+def gel(x,y,b,hh=1.0,c="#4a3a30",v=.3,ab=0,st=.13,o=.05): n=max(1,int(b/st)); d=b/n; return [["X",x,y,b,.05,v,c,"metall",ab],["X",x,y+hh-o,b,o,v,c,"metall",v-.06],["X",x-b/2+d/2,y,.025,hh,v,c,"metall",v-.04,{"n":n,"dx":round(d,3)}]]
 def ziegel(x,y,b,hh,tief,c,n=5,ab=0): return [["X",x,y+k*hh/n,b,hh/n+.02,ab+tief*(1-k/n),D(c,.93+.05*(k%3)),"ziegel"] for k in range(n)]   # Pultdach vor der Wand
 def balken(x,y,b,hh,c,v=.05): return ["X",x,y,b,hh,v,c,"holz"]
 def strebe(x0,y0,x1,y1,c,b=.16,v=.045): return ["Y",0,0,[[x0-b/2,y0],[x0+b/2,y0],[x1+b/2,y1],[x1-b/2,y1]],v,c,"holz"]
@@ -57,4 +57,11 @@ def gaube(x,y,b,hh,z,c,fc="#e6e5e1",fb=None,fh=None,dach="#5b5f63",glas=False,t=
     r+=[["X",x,y+.12,fb+.14,fh+.14,.04,"#f1f0ec" if not glas else fc,"holz",-z],["X",x,y+.19,fb,fh,.02,"#33404c" if glas else fc,"metall" if glas else "holz",-z+.04]]
     if not glas: r+=[["X",x,y+.19+k*fh/4,fb,.02,.015,D(fc,.8),"holz",-z+.06] for k in(1,2,3)]
     else: r.append(["X",x,y+.19,.07,fh,.03,fc,"holz",-z+.04])
+    return r
+def ortp(L,pts,c,v=.45,d=.28): return [ccw(["Y",L/2,0,[[x0-L/2,y0-d],[x1-L/2,y1-d],[x1-L/2,y1],[x0-L/2,y0]],v,c,"holz"]) for (x0,y0),(x1,y1) in zip(pts,pts[1:])]
+def rahm(x,y,b,hh,c,r=.1,v=.06): return [["X",x+s*(b/2+r/2),y-r,r,hh+2*r,v,c,"putz"] for s in(-1,1)]+[["X",x,y+hh,b,r,v,c,"putz"],["X",x,y-r,b,r,v,c,"putz"]]
+def bfen(x,y,b,hh,T,B="#8a4a2a",sh=.16,quo=True,t=.05):   # Backstein-Segmentbogenfenster
+    r=[["F",x,y,b,hh-sh,"zwei","kein"],["Y",x,y+hh-sh,[[-b/2,0],[b/2,0],[b*.3,sh*.8],[0,sh],[-b*.3,sh*.8]],.03,B,"holz"],bogen(x,y+hh-sh,b,sh,T,.09,.2),["X",x,y-.14,b+.5,.14,.13,T,"backstein"]]
+    r+=[["X",x+s*(b/2-.04),y,.08,hh-sh,t,B,"holz"] for s in(-1,1)]+[["X",x,y,.09,hh-sh,t,B,"holz"],["X",x,y,b,.07,t,B,"holz"]]
+    if quo: r+=[["X",x+s*(b/2+(.13 if k%2 else .09)),y+k*(hh-sh)/6,.26 if k%2 else .18,(hh-sh)/6-.01,.08,T,"backstein"] for s in(-1,1) for k in range(6)]
     return r

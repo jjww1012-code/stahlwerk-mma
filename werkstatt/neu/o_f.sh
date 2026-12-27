@@ -1,0 +1,2 @@
+B="$SP/neu/o_bild"; V="$SP/venv/bin/python"; p(){ "$V" "$SP/neu/o_sicht.py" p "$B/$1.jpg" "${@:2}"; }; e(){ "$V" "$SP/neu/o_ent.py" "$B/$1.jpg" "${@:2}"; }; o(){ "$V" "$SP/neu/o_sicht.py" orte "$@"; }; pr(){ bash "$SP/neu/o_pruef.sh" "$1"; }; b(){ RING=o "$V" "$SP/neu/$1.py"; }
+se(){ "$V" "$SP/neu/o_seite.py" "$@"; }; bo(){ "$V" "$SP/neu/e_bo.py" "$1"; }; wa(){ (cd "$SP/sandkasten"; "$V" "$SP/neu/o_haus_dbg.py" --bild $1 2>&1 | grep "DBG\|HOEHE\|WAND"); }

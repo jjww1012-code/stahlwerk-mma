@@ -219,7 +219,7 @@ def haus(s,poly,nachbar,k,tri):
                 elif t=="T":   # Schild: x Mitte, y Mitte, Breite, Hoehe, Text, Farbe oder null, Schriftfarbe
                     w,h=q[3],q[4]; tx=str(q[5] if len(q)>5 else ""); c_=q[6] if len(q)>6 else None; sf=q[7] if len(q)>7 else "#f2ede0"
                     if c_: put("tafel",at(x,y0+q[2]),d,nn,w,h,icol(c_),[hid,sv,7/16,0])
-                    if tx: g=at(x,y0+q[2])+nn*(.13 if c_ else .05); LA.append([round(float(v),2) for v in g]+[round(math.atan2(nn[0],nn[2]),4),round(w,2),tx[:40],round(h,2),sf])
+                    if tx: tv=max([float(e[5])+(float(e[8]) if len(e)>8 else 0)+.03 for e in auf if e[0]=="X" and abs(e[1]-x)<=e[3]/2+.05 and e[3]>=w*.45 and min(e[2]+e[4],q[2]+h/2)-max(e[2],q[2]-h/2)>=h*.4 and float(e[5])<1.6]+[.13 if c_ else .05]); g=at(x,y0+q[2])+nn*tv; LA.append([round(float(v),2) for v in g]+[round(math.atan2(nn[0],nn[2]),4),round(w,2),tx[:40],round(h,2),sf])
                     ANS.append((x0+x,q[2],w,h,(c_ or "",tx,sf),"T"))
                 elif t in "LV":   # Gesims / Gurt: x links, y, Breite, Hoehe
                     xa=max(0,x); xb=min(L,x+q[3])
@@ -412,8 +412,9 @@ def haus(s,poly,nachbar,k,tri):
             p=o+d*L*t; m_+=1; zu+=any(nachbar(p[0]+nn[0]*r,p[2]+nn[2]*r) for r in(.3,.9,1.6))
         ub=seite(L) if not v and not f.get("nurfront") and f.get("el") and zu*2<=m_ and L>2.4 and nn@F>-.5 else None
         if os.environ.get("WAENDE") and L>1: print(f'  Wand b=[{nn[0]:.2f},{nn[2]:.2f}] L={L:.1f} Hoehe={o[1]+ev-Y0:.1f} {"FRONT" if v else "frei" if zu*2<=m_ else "verdeckt (Nachbarhaus)"}')
-        for e2 in f.get("el2") or []:   # eigene Elemente fuer eine andere Wand, in echten Metern
-            if e2["b"][0]*nn[0]+e2["b"][1]*nn[2]>.96 and abs(e2["L"]-L)<.6:
+        E2=[e2 for e2 in f.get("el2") or [] if e2["b"][0]*nn[0]+e2["b"][1]*nn[2]>.96 and abs(e2["L"]-L)<.6]   # eigene Elemente fuer eine andere Wand, in echten Metern
+        for e2 in sorted(E2,key=lambda e:-round(abs(e["L"]-L),2))[-1:]:   # die am besten passende Laenge gewinnt
+            if 1:
                 ub=[]
                 for q in e2["el"]:
                     q=list(q); z_=q.pop() if isinstance(q[-1],dict) else {}

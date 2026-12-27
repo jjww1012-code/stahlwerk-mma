@@ -14,12 +14,13 @@ func _ready() -> void:
 	out = o.get("out", ""); R = o.get("role", "host"); var m := G.main; await get_tree().process_frame; seed(3 if R == "host" else 8); var l := Looks.cast("Simon" if R == "host" else "Pedro"); l.name = "Anna" if R == "host" else "Ben"; G.new_game(l, 9 if R == "host" else 8); G.S.hour = 12.0
 	for k in ["str", "spd", "sta", "tec", "def", "grd"]: G.S[k] = 45.0
 	G.S.moves = Moves.M.keys() + Moves.X.keys(); await m._begin(false); G.ui.close(); var P := G.player; var c := Vector3(131, 0, -110); var t := 0.0
-	if o.has("ded"): Net.join(Raum.pack_code("127.0.0.1", 5)); P.place(Vector3(c.x + (0.0 if R == "host" else 1.0), G.world.height(c.x, c.z) + .3, c.z + (0.0 if R == "host" else 5.0)), 0.0 if R == "host" else PI)
-	elif R == "host": Net.start_host(); P.place(Vector3(c.x, G.world.height(c.x, c.z) + .3, c.z), 0)
+	if o.has("ded"): Net.join(o.code); P.place(Vector3(c.x + (0.0 if R == "host" else 1.0), G.world.height(c.x, c.z) + .3, c.z + (0.0 if R == "host" else 5.0)), 0.0 if R == "host" else PI)
+	elif R == "host": Net.upnp = false; Net.start_host(true, true); P.place(Vector3(c.x, G.world.height(c.x, c.z) + .3, c.z), 0)
 	else:
-		var got := [""]; await w(1.0); Net.search(func(nm, ip): got[0] = "%s %s" % [nm, ip]; say("GEFUNDEN " + got[0])); t = 0.0
-		while got[0] == "" and t < 12: await w(.25); t += .25
-		Net.join(Raum.pack_code("127.0.0.1", 5)); P.place(Vector3(c.x + 1.0, G.world.height(c.x, c.z + 5) + .3, c.z + 5), PI)
+		await w(1.0); Net.search(func(nm, ip): pass); t = 0.0
+		while Net.offene().is_empty() and t < 40: await w(.25); t += .25
+		say("LISTE %s" % [Net.offene().map(func(q): return q.n)]); if Net.offene().is_empty(): get_tree().quit(); return
+		Net.join(Net.offene()[0].c); P.place(Vector3(c.x + 1.0, G.world.height(c.x, c.z + 5) + .3, c.z + 5), PI)
 	t = 0.0
 	while (Net.peers.is_empty() or not Net.peers.values()[0].has("p") or not Net.peers.values()[0].has("look")) and t < 30: await w(.25); t += .25
 	say("VERBUNDEN %s nach %.1f namen %s" % [Net.on, t, Net.names()]); if Net.peers.is_empty(): OS.kill(OS.get_process_id()); return

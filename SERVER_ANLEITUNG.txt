@@ -1,23 +1,28 @@
-STAHLWERK: EIGENER SERVER AUF DEINEM PC (ab Version 11)
+STAHLWERK: ONLINE SPIELEN (ab Version 15)
 
-So startest du ihn:
+Am Router muss niemand etwas einstellen. Alle brauchen die gleiche Spielversion.
+
+Raum öffnen:
 1. Im Hauptmenü auf "Mitspielen (Multiplayer)" gehen.
-2. Auf "Server auf diesem PC starten" klicken. Das Spiel bittet deinen Router selbst um die Freigabe.
-3. Den Code kopieren und deinen Freunden schicken.
-4. Selbst mitspielen: auf "Selbst mitspielen" klicken und deinen Spielstand starten.
+2. "Offenen Raum starten": Dein Raum steht mit deinem Namen in der Liste, jeder kann mitspielen.
+   "Raum nur für Freunde": Nur wer den Code hat, kommt rein.
+Der Raum ist offen, solange dein Spiel läuft. Bis zu 8 Spieler.
 
-Der Server läuft weiter, auch wenn du das Spiel zumachst. Beenden geht im gleichen Menü mit "Server beenden".
+Mitspielen:
+Unter "Offene Räume" einen Raum anklicken, oder den Code von einem Freund eintippen und auf "Beitreten" klicken.
 
-Wichtig:
+Server auf deinem PC:
+"Offenen Server starten" oder "Server nur mit Code starten". Er läuft weiter, auch wenn du das Spiel zumachst. Bis zu 12 Spieler. Der Code bleibt immer gleich.
 - Der PC muss an bleiben und darf nicht in den Ruhezustand gehen.
 - Fragt die Firewall nach, erlaube Stahlwerk.
-- Alle brauchen die gleiche Spielversion.
-- Der Code bleibt gleich, solange sich deine Internet-Adresse nicht ändert.
+- Beenden geht im gleichen Menü mit "Server beenden".
 
-Wenn kein Code kommt:
-- Im Router UPnP einschalten (bei der FRITZ!Box: "Selbstständige Portfreigaben" für diesen PC erlauben). Der Server versucht es alle 5 Minuten noch einmal.
-- Klappt das auch nicht, lässt dein Internetanschluss vielleicht niemanden von außen rein. Dann startet ein Freund den Server.
+Klappt die Verbindung nicht:
+Bei manchen Anschlüssen (vor allem Handy-Hotspot oder Firmennetz) geht keine direkte Verbindung. Dann soll jemand anderes den Raum öffnen.
 
-Für einen gemieteten Rechner ohne Bildschirm (Windows, im Spielordner):
-  Stahlwerk.exe --headless -- --server --key=12345 --ip=DEINE.INTERNET.ADRESSE
-Dort muss UDP-Port 26870 in der Firewall des Anbieters offen sein.
+So funktioniert es:
+Die Spiele finden sich über öffentliche Vermittler (broker.emqx.io, broker.hivemq.com) und fragen ihre Internet-Adresse bei Cloudflare oder Google ab (STUN). Adressen werden mit dem Raum-Code verschlüsselt übertragen. Danach spielt ihr direkt miteinander. Deshalb kann jeder Mitspieler deine Internet-Adresse sehen.
+
+Gemieteter Rechner ohne Bildschirm (im Spielordner):
+  Stahlwerk.exe --headless -- --server --offen
+Ohne "--offen" kommt man nur mit dem Code rein, der beim Start angezeigt wird. Mit "--raum=CODE" bleibt der Code gleich.

@@ -1,0 +1,5 @@
+s=open("m_02.py").read()
+s=s.replace('[["X",.45+((k*53)%17)/17*(L-1),.38+(k%int((H0-.6)/.35))*.35,.9,.3,.018,D(C,1.05 if k%2 else .94),"putz"] for k in range(22)]]','[["X",.6+ZU[2*k]*(L-1.2),.38+int(ZU[2*k+1]*int((H0-.6)/.35))*.35,.7+ZU[k]*.5,.3,.018,D(C,.96 if k%2 else .92),"putz"] for k in range(24)]]')
+s=s.replace('from m_lib import *','from m_lib import *\nimport random; random.seed(4); ZU=[random.random() for _ in range(60)]',1)
+open("m_02.py","w").write(s)
+s=open("m_01.py").read(); s=s.replace('y0+k*.2,b,.025','y0+k*.27,b,.03').replace('int((y1-y0)/.2)','int((y1-y0)/.27)'); open("m_01.py","w").write(s)

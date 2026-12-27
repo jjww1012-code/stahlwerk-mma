@@ -6,8 +6,15 @@ SP="/PROJEKT/werkstatt/"; Q=SP+"strasse/"; F=ImageFont.truetype("/System/Library
 M={int(k):v for k,v in json.load(open(Q+"mass2.json")).items()} if os.path.exists(Q+"mass2.json") else {}; Z={}
 for f in ("zuord.json","zuord_weit.json"):
     if os.path.exists(Q+f): Z.update({int(k):v for k,v in json.load(open(Q+f)).items()})
+if os.environ.get("YAW"):   # nur Fotos mit nachgerechneter Blickrichtung (yaw.py)
+    Y=json.load(open(Q+"yaw.json"))
+    for i in list(Z):
+        Z[i]=[q[:2]+[q[2]+v[0],q[3]+v[1],q[4]+v[2]]+q[5:] for q in Z[i] for v in [Y.get(q[1])] if v and v[3]>.42 and q[5]>300]
+        if not Z[i]: del Z[i]
 KH=2.1
-KAL=json.load(open(Q+"kal2.json")) if os.path.exists(Q+"kal2.json") else {}
+KN="kal3.json" if os.environ.get("YAW") else "kal2.json"
+KIP=json.load(open(Q+"kipp.json")) if os.environ.get("YAW") and os.path.exists(Q+"kipp.json") else {}
+KAL=json.load(open(Q+KN)) if os.path.exists(Q+KN) else {}
 def ortho(i,k=0,px=30,kal=None,im=None):
     m=M[i]; q=Z[i][k]; sc,pid,cx,cz,az,fov,di=q[:7]; im=np.asarray(Image.open(f"{Q}sd/{pid}.jpg").convert("RGB")) if im is None else im; h,w=im.shape[:2]
     da,dn,pi=kal if kal else KAL.get(f"{i}_{k}",[0,0,0,0])[:3]; az=az+da; cx+=m["nn"][0]*dn; cz+=m["nn"][2]*dn
@@ -16,7 +23,10 @@ def ortho(i,k=0,px=30,kal=None,im=None):
     for n,g in enumerate(m["seg"]):   # Frontabschnitte hintereinander
         L=math.hypot(g[2]-g[0],g[3]-g[1]); t=(X-s0); k_=((t>=0)|(n==0))&((t<L)|(n==len(m["seg"])-1)); ex[k_]=(g[0]+(g[2]-g[0])/L*t)[k_]; ez[k_]=(g[1]+(g[3]-g[1])/L*t)[k_]; s0+=L
     vx,vz=ex-cx,ez-cz; hd=np.hypot(vx,vz); br=np.degrees(np.arctan2(vx,-vz)); yaw=(br-az+180)%360-180; vy=Y-KH
-    if fov>300: px_=(yaw/fov+.5)*w; py=(.5-np.degrees(np.arctan2(vy,hd))/180)*h
+    if fov>300:
+        el=np.degrees(np.arctan2(vy,hd)); t=KIP.get(pid)
+        if t: from kipp import dreh; yaw,el=dreh(yaw,el,t[0],t[1])
+        px_=(yaw/fov+.5)*w; py=(.5-el/180)*h
     else: f=(w if w>=h else h)/2/math.tan(math.radians(fov/2)); r=np.radians(yaw); c=np.cos(r); px_=w/2+f*np.tan(np.clip(r,-1.4,1.4)); c=np.maximum(.05,c); t_=math.tan(math.radians(pi)); a_=vy/hd; py=h/2-f*(a_-c*t_)/(c+a_*t_)
     ok=(px_>=0)&(px_<w-1)&(py>=0)&(py<h-1)&(abs(yaw)<80 if fov<300 else True); o=np.full(X.shape+(3,),25,np.uint8); o[ok]=im[py[ok].astype(int),px_[ok].astype(int)]; return Image.fromarray(o),(x0,y1,px)
 def guete(o):   # stehen die Kanten waagrecht/senkrecht?
@@ -58,7 +68,7 @@ if __name__=="__main__":
         with Pool(2) as p:
             for r in p.imap_unordered(kalibriere,J,4):
                 if r: KAL[r[0]]=r[1]
-        json.dump(KAL,open(Q+"kal2.json","w")); print("kalibriert",len(KAL)); sys.exit()
+        json.dump(KAL,open(Q+KN,"w")); print("kalibriert",len(KAL)); sys.exit()
     if a[1]=="liste": pr=a[2]; ids=json.load(open(a[3]))
     elif a[1]=="id": ids=[int(x) for x in a[2].split(",")]; pr="probe"
     else:

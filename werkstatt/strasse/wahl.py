@@ -4,6 +4,8 @@ os.chdir(os.path.dirname(os.path.abspath(__file__))); Z=json.load(open("zuord_we
 S=set()
 for f in glob.glob("../orte/fass_*.json"):
     for x in json.load(open(f)): S.add(x.get("id"))
+if os.environ.get("NEU"):   # die schnell gebauten Aussenhaeuser noch einmal richtig machen
+    AUS={x["id"] for f in glob.glob("../orte/fass_aus_*.json") for x in json.load(open(f))}; S={i for f in glob.glob("../orte/fass_*.json") if "_aus_" not in f for i in [x.get("id") for x in json.load(open(f))]}|(set(H)-AUS)
 for f in glob.glob("liste_*.json"):
     if f[6:-5] not in sys.argv[2:]: S|=set(json.load(open(f)))
 def gut(m,q):
@@ -25,7 +27,7 @@ for k,v in Z.items():
     b=max(gut(M[k],q) for q in v)
     if b>.62: h=H[i]; R.append((math.hypot(h["c"][0]-131,h["c"][1]+168),i,h.get("a") or "",h["c"],round(b,2)))
 R.sort(); print("vor Bildpruefung",len(R)); R=R[:int(os.environ.get("VOR","260"))]
-import subprocess,time,numpy as np,concurrent.futures as cf; from PIL import Image; sys.path.insert(0,"."); A=json.load(open("weit.json")); import gerade
+import subprocess,time,numpy as np,concurrent.futures as cf; from PIL import Image; sys.path.insert(0,"."); A=json.load(open("weit.json")); 
 best={r[1]:max(range(len(Z[str(r[1])])),key=lambda k:gut(M[str(r[1])],Z[str(r[1])][k])) for r in R}
 def lade(p):
     f=f"sd/{p}.jpg"
@@ -35,6 +37,12 @@ def lade(p):
         time.sleep(4*(t+1))
     return 0
 with cf.ThreadPoolExecutor(2) as ex: print("Fotos",sum(ex.map(lade,sorted({Z[str(i)][best[i]][1] for i in best}))),"von",len(best),flush=True)
+import kipp; kipp.alle([Z[str(i)][best[i]][1] for i in best if os.path.exists(f"sd/{Z[str(i)][best[i]][1]}.jpg")]); import yaw; os.environ["YAW"]="1"; Y=yaw.alle([Z[str(i)][best[i]][1] for i in best]); import gerade
+neu=[]
+for r in R:   # nur Haeuser, deren Foto eine sichere Richtung hat und damit immer noch gerade davor steht
+    i=r[1]; pid=Z[str(i)][best[i]][1]; k=[n for n,q in enumerate(gerade.Z.get(i,[])) if q[1]==pid]
+    if k and gut(M[str(i)],gerade.Z[i][k[0]])>.6: best[i]=k[0]; neu.append(r)
+print("mit sicherer Richtung",len(neu),"von",len(R),flush=True); R=neu
 def frei(i):   # Anteil der Front, der nicht Laub, Himmel oder schwarz ist
     try: im,_=gerade.ortho(i,best[i],12)
     except Exception: return 0
